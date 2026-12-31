@@ -15,11 +15,9 @@
     "setup": "dotenv -e .env.local -- tsx scripts/setup.ts",
     "seed": "dotenv -e .env.local -- tsx prisma/seed.ts",
     "seed:reading": "dotenv -e .env.local -- tsx prisma/seed-reading-2000.ts",
+    "seed:reading:5000": "dotenv -e .env.local -- tsx prisma/seed-reading-5000.ts",
     "migrate:from-backup": "dotenv -e .env.local -- tsx scripts/migrate-from-backup.ts",
     "make-admin": "dotenv -e .env.local -- tsx scripts/make-admin.ts"
-  },
-  "prisma": {
-    "seed": "dotenv -e .env.local -- tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.0",

@@ -23,7 +23,7 @@ export default function HomePage() {
     {
       icon: BookOpenCheck,
       title: "Chọn đáp án đúng (Part 5)",
-      desc: "Hơn 1.000 câu trắc nghiệm ngữ pháp, từ loại, giới từ, liên từ và từ vựng thương mại kèm giải thích chi tiết.",
+      desc: "Hơn 1.660 câu trắc nghiệm ngữ pháp, từ loại, đại từ quan hệ, điều kiện, giới từ, liên từ và từ vựng thương mại kèm giải thích chi tiết.",
     },
     {
       icon: FileText,
@@ -60,10 +60,10 @@ export default function HomePage() {
             <Badge variant="secondary" className="px-3 py-1 text-xs">
               {LISTENING_ENABLED
                 ? "Nền tảng luyện thi TOEIC Listening & Reading"
-                : "Luyện thi TOEIC Reading · 2.000+ câu hỏi (Listening sẽ bổ sung sau)"}
+                : "Luyện thi TOEIC Reading · 5.000 câu hỏi (Listening sẽ bổ sung sau)"}
             </Badge>
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl leading-tight">
-              Luyện <span className="text-primary">Reading TOEIC</span> thực chiến với hơn 2.000 câu hỏi
+              Luyện <span className="text-primary">Reading TOEIC</span> thực chiến với 5.000 câu hỏi
             </h1>
             <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
               Tập trung vào <strong>Chọn đáp án đúng (Part 5)</strong> và{" "}
@@ -88,7 +88,7 @@ export default function HomePage() {
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="size-4 text-emerald-600" />
-                2.000+ câu đã duyệt sẵn sàng luyện
+                5.000 câu đã duyệt phân bố đều P5–P7
               </span>
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="size-4 text-emerald-600" />
