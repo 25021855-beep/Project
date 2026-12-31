@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuestionStatus {
+  DRAFT
+  APPROVED
+}
+
+enum ExamMode {
+  PRACTICE
+  EXAM
+}
+
+enum ExamType {
+  FULL_TEST
+  MINI_TEST
+  PART_PRACTICE
+  WRONG_RETRY
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+model Profile {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  fullName  String   @default("") @map("full_name")
+  role      Role     @default(USER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  createdGroups    QuestionGroup[]
+  createdQuestions Question[]
+  exams            Exam[]
+  attempts         Attempt[]
+
+  @@map("profiles")
+}
+
+model QuestionGroup {
+  id          String         @id @default(cuid())
+  part        Int
+  title       String
+  topic       String         @default("Chung")
+  difficulty  Difficulty     @default(MEDIUM)
+  status      QuestionStatus @default(DRAFT)
+  audioPath   String?        @map("audio_path")
+  imagePath   String?        @map("image_path")
+  passage     String?        @db.Text
+  passage2    String?        @map("passage_2") @db.Text
+  passage3    String?        @map("passage_3") @db.Text
+  audioScript String?        @map("audio_script") @db.Text
+  createdById String?        @map("created_by_id") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  createdBy Profile?   @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  questions Question[]
+
+  @@index([part, status, difficulty])
+  @@index([topic])
+  @@map("question_groups")
+}
+
+model Question {
+  id            String         @id @default(cuid())
+  groupId       String?        @map("group_id")
+  orderInGroup  Int            @default(1) @map("order_in_group")
+  part          Int
+  topic         String         @default("Chung")
+  difficulty    Difficulty     @default(MEDIUM)
+  status        QuestionStatus @default(DRAFT)
+  prompt        String         @db.Text
+  optionA       String         @map("option_a") @db.Text
+  optionB       String         @map("option_b") @db.Text
+  optionC       String         @map("option_c") @db.Text
+  optionD       String?        @map("option_d") @db.Text
+  correctOption String         @map("correct_option") @db.VarChar(1)
+  explanation   String         @default("") @db.Text
+  audioPath     String?        @map("audio_path")
+  imagePath     String?        @map("image_path")
+  audioScript   String?        @map("audio_script") @db.Text
+  createdById   String?        @map("created_by_id") @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  group          QuestionGroup?  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy      Profile?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  examQuestions  ExamQuestion[]
+  attemptAnswers AttemptAnswer[]
+
+  @@index([part, status, difficulty])
+  @@index([groupId, orderInGroup])
+  @@index([topic])
+  @@map("questions")
+}
+
+model Exam {
+  id               String      @id @default(cuid())
+  userId           String      @map("user_id") @db.Uuid
+  title            String
+  type             ExamType
+  mode             ExamMode    @default(EXAM)
+  partFilters      Int[]       @default([]) @map("part_filters")
+  difficultyFilter Difficulty? @map("difficulty_filter")
+  durationMinutes  Int         @map("duration_minutes")
+  listeningMinutes Int         @default(0) @map("listening_minutes")
+  readingMinutes   Int         @default(0) @map("reading_minutes")
+  totalQuestions   Int         @map("total_questions")
+  createdAt        DateTime    @default(now()) @map("created_at")
+
+  user          Profile        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examQuestions ExamQuestion[]
+  attempts      Attempt[]
+
+  @@index([userId, createdAt])
+  @@map("exams")
+}
+
+model ExamQuestion {
+  id             String @id @default(cuid())
+  examId         String @map("exam_id")
+  questionId     String @map("question_id")
+  orderIndex     Int    @map("order_index")
+  questionNumber Int    @map("question_number")
+
+  exam     Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, questionId])
+  @@unique([examId, orderIndex])
+  @@index([examId])
+  @@index([questionId])
+  @@map("exam_questions")
+}
+
+model Attempt {
+  id                  String        @id @default(cuid())
+  examId              String        @map("exam_id")
+  userId              String        @map("user_id") @db.Uuid
+  mode                ExamMode      @default(EXAM)
+  status              AttemptStatus @default(IN_PROGRESS)
+  startedAt           DateTime      @default(now()) @map("started_at")
+  expiresAt           DateTime      @map("expires_at")
+  submittedAt         DateTime?     @map("submitted_at")
+  lastSavedAt         DateTime?     @map("last_saved_at")
+  totalCorrect        Int?          @map("total_correct")
+  totalQuestions      Int           @map("total_questions")
+  listeningCorrect    Int?          @map("listening_correct")
+  listeningTotal      Int           @default(0) @map("listening_total")
+  readingCorrect      Int?          @map("reading_correct")
+  readingTotal        Int           @default(0) @map("reading_total")
+  listeningScore      Int?          @map("listening_score")
+  readingScore        Int?          @map("reading_score")
+  estimatedTotalScore Int?          @map("estimated_total_score")
+
+  exam    Exam            @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user    Profile         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers AttemptAnswer[]
+
+  @@index([userId, status, startedAt])
+  @@index([examId])
+  @@map("attempts")
+}
+
+model AttemptAnswer {
+  id             String    @id @default(cuid())
+  attemptId      String    @map("attempt_id")
+  questionId     String    @map("question_id")
+  selectedOption String?   @map("selected_option") @db.VarChar(1)
+  isFlagged      Boolean   @default(false) @map("is_flagged")
+  isCorrect      Boolean?  @map("is_correct")
+  answeredAt     DateTime? @map("answered_at")
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
+  @@map("attempt_answers")
+}
