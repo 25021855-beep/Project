@@ -68,20 +68,20 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
-      <Button
-        variant="outline"
-        size="sm"
-        className="absolute top-4 left-4 bg-card/90 backdrop-blur shadow-xs"
-        asChild
-      >
-        <Link href="/">
-          <Home className="size-4" />
-          Trang chủ
-        </Link>
-      </Button>
-      <Card className="w-full max-w-md shadow-lg animate-pop-in">
-        <CardHeader className="text-center space-y-2">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
+      <Card className="relative w-full max-w-md shadow-lg animate-pop-in">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="absolute top-3.5 left-3.5 h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+          asChild
+        >
+          <Link href="/">
+            <Home className="size-3.5" />
+            Trang chủ
+          </Link>
+        </Button>
+        <CardHeader className="text-center space-y-2 pt-4">
           <Link
             href="/"
             className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"

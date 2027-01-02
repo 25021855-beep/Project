@@ -70,11 +70,22 @@ function LoginForm() {
 
   return (
     <Card
-      className={`w-full max-w-md shadow-lg animate-pop-in transition-all duration-300 ${
+      className={`relative w-full max-w-md shadow-lg animate-pop-in transition-all duration-300 ${
         redirecting ? "scale-[0.98] opacity-80" : ""
       }`}
     >
-      <CardHeader className="text-center space-y-2">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="absolute top-3.5 left-3.5 h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+        asChild
+      >
+        <Link href="/">
+          <Home className="size-3.5" />
+          Trang chủ
+        </Link>
+      </Button>
+      <CardHeader className="text-center space-y-2 pt-4">
         <Link
           href="/"
           className="mx-auto flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground"
@@ -142,18 +153,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
-      <Button
-        variant="outline"
-        size="sm"
-        className="absolute top-4 left-4 bg-card/90 backdrop-blur shadow-xs"
-        asChild
-      >
-        <Link href="/">
-          <Home className="size-4" />
-          Trang chủ
-        </Link>
-      </Button>
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
       <Suspense fallback={<div className="text-sm text-muted-foreground">Đang tải...</div>}>
         <LoginForm />
       </Suspense>
