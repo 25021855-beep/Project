@@ -5,12 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   BookOpen,
+  BookText,
   ClipboardList,
   History,
   LayoutDashboard,
   LogOut,
   Menu,
   ShieldCheck,
+  UserCircle2,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -37,6 +39,7 @@ export function Navbar({ user }: NavbarProps) {
     ? [
         { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
         { href: "/exams", label: "Đề thi", icon: ClipboardList },
+        { href: "/vocab", label: "Từ vựng", icon: BookText },
         { href: "/history", label: "Lịch sử & Tiến bộ", icon: History },
         ...(user.role === "ADMIN"
           ? [{ href: "/admin", label: "Quản trị", icon: ShieldCheck }]
@@ -98,7 +101,11 @@ export function Navbar({ user }: NavbarProps) {
         <div className="hidden md:flex items-center gap-3">
           {user ? (
             <>
-              <div className="flex flex-col items-end leading-tight">
+              <Link
+                href="/profile"
+                className="flex flex-col items-end leading-tight rounded-md px-2 py-1 hover:bg-muted transition-colors"
+                title="Quản lý hồ sơ cá nhân"
+              >
                 <span className="text-sm font-medium">{user.fullName}</span>
                 <div className="flex items-center gap-1.5">
                   <span className="text-xs text-muted-foreground">{user.email}</span>
@@ -108,7 +115,7 @@ export function Navbar({ user }: NavbarProps) {
                     </Badge>
                   )}
                 </div>
-              </div>
+              </Link>
               <Button
                 variant="outline"
                 size="sm"
@@ -167,9 +174,14 @@ export function Navbar({ user }: NavbarProps) {
           <div className="border-t pt-2 mt-2 flex flex-col gap-2">
             {user ? (
               <>
-                <div className="px-3 text-xs text-muted-foreground">
-                  {user.fullName} ({user.email})
-                </div>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
+                >
+                  <UserCircle2 className="size-4" />
+                  Hồ sơ cá nhân ({user.fullName})
+                </Link>
                 <Button
                   variant="outline"
                   size="sm"

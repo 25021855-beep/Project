@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverExternalPackages: ["@prisma/client", "prisma", "xlsx"],
+  serverExternalPackages: ["@prisma/client", "prisma", "xlsx", "unpdf"],
 };
 
 export default nextConfig;

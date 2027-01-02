@@ -53,6 +53,8 @@ model Profile {
   createdQuestions Question[]
   exams            Exam[]
   attempts         Attempt[]
+  vocabDecks       VocabDeck[]
+  vocabProgress    VocabProgress[]
 
   @@map("profiles")
 }
@@ -199,4 +201,86 @@ model AttemptAnswer {
   @@index([attemptId])
   @@index([questionId])
   @@map("attempt_answers")
+}
+
+// =============================================================================
+// HỆ THỐNG TỪ VỰNG (FLASHCARD, QUIZLET TEST, TRÒ CHƠI, UPLOAD PDF)
+// =============================================================================
+
+enum VocabWordType {
+  NOUN
+  VERB
+  ADJ
+  ADV
+  PHRASAL_VERB
+  COLLOCATION
+  COMPOUND
+  PHRASE
+}
+
+enum VocabSourceType {
+  SYSTEM
+  PDF
+  MANUAL
+}
+
+model VocabDeck {
+  id          String          @id @default(cuid())
+  userId      String?         @map("user_id") @db.Uuid
+  title       String
+  topic       String          @default("Chung")
+  description String          @default("")
+  sourceType  VocabSourceType @default(SYSTEM) @map("source_type")
+  fileName    String?         @map("file_name")
+  storagePath String?         @map("storage_path")
+  wordCount   Int             @default(0) @map("word_count")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  user  Profile?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  words VocabWord[]
+
+  @@index([userId, sourceType])
+  @@index([topic, sourceType])
+  @@map("vocab_decks")
+}
+
+model VocabWord {
+  id        String        @id @default(cuid())
+  deckId    String        @map("deck_id")
+  term      String
+  wordType  VocabWordType @default(NOUN) @map("word_type")
+  phonetic  String        @default("")
+  meaningVi String        @map("meaning_vi")
+  exampleEn String        @default("") @map("example_en")
+  exampleVi String        @default("") @map("example_vi")
+  wordForms String        @default("") @map("word_forms")
+  topic     String        @default("Chung")
+  isSystem  Boolean       @default(false) @map("is_system")
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  deck     VocabDeck       @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  progress VocabProgress[]
+
+  @@index([deckId])
+  @@index([topic, isSystem])
+  @@index([wordType])
+  @@map("vocab_words")
+}
+
+model VocabProgress {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id") @db.Uuid
+  wordId         String   @map("word_id")
+  mastered       Boolean  @default(false)
+  correctCount   Int      @default(0) @map("correct_count")
+  wrongCount     Int      @default(0) @map("wrong_count")
+  lastReviewedAt DateTime @default(now()) @map("last_reviewed_at")
+
+  user Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word VocabWord @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@index([userId, mastered])
+  @@map("vocab_progress")
 }

@@ -6,6 +6,7 @@ const PRIVATE_PREFIXES = [
   "/exams",
   "/attempts",
   "/history",
+  "/vocab",
   "/profile",
   "/admin",
 ];

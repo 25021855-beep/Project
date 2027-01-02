@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { AuthError, requireAdminApi } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { isGroupedPart } from "@/lib/toeic";
 import { importRowSchema } from "@/lib/validation";
@@ -115,6 +116,13 @@ function normalizeAndValidate(rows: RawSheetRow[]): RowValidationResult[] {
 export async function POST(request: NextRequest) {
   try {
     const admin = await requireAdminApi();
+    const rl = checkRateLimit(`import:${admin.id}`, 10, 60_000);
+    if (!rl.ok) {
+      return NextResponse.json(
+        { error: `Nhập dữ liệu quá nhanh. Vui lòng thử lại sau ${rl.retryAfterSec} giây.` },
+        { status: 429 }
+      );
+    }
     const formData = await request.formData();
     const file = formData.get("file");
     const mode = String(formData.get("mode") || "preview");

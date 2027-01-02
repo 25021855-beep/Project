@@ -136,6 +136,7 @@ export async function generateAndSaveExam(params: {
   parts?: number[];
   questionCount?: number;
   difficulty?: Difficulty | null;
+  topic?: string | null;
   durationMinutes?: number;
   autoStart?: boolean;
 }): Promise<
@@ -168,10 +169,12 @@ export async function generateAndSaveExam(params: {
   }
 
   const difficultyWhere = params.difficulty ? { difficulty: params.difficulty } : {};
+  const topicClean = params.topic?.trim();
+  const topicWhere = topicClean ? { topic: topicClean } : {};
   const shortfalls: ShortfallItem[] = [];
   const chosenQuestionIds: { questionId: string; part: number }[] = [];
 
-  // Truy vấn song song tất cả các Part thay vì tuần tự (nhanh gấp 3–5× qua mạng EU)
+  // Truy vấn song song tất cả các Part thay vì tuần tự (nhanh gấp 3–5×)
   const partResults = await Promise.all(
     targetParts.map(async (part) => {
       const required = blueprint[part];
@@ -181,6 +184,7 @@ export async function generateAndSaveExam(params: {
             part,
             status: "APPROVED",
             ...difficultyWhere,
+            ...topicWhere,
             questions: { some: { status: "APPROVED" } },
           },
           select: {
@@ -200,6 +204,7 @@ export async function generateAndSaveExam(params: {
           groupId: null,
           status: "APPROVED",
           ...difficultyWhere,
+          ...topicWhere,
         },
         select: { id: true },
       });

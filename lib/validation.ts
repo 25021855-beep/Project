@@ -137,6 +137,7 @@ export const generateExamSchema = z
     parts: z.array(z.coerce.number().int().min(1).max(7)).optional(),
     questionCount: z.coerce.number().int().min(1).max(200).optional(),
     difficulty: difficultySchema.optional().nullable(),
+    topic: z.string().trim().max(100).optional().nullable(),
     durationMinutes: z.coerce.number().int().min(5).max(180).optional(),
   })
   .superRefine((val, ctx) => {

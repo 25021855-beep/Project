@@ -1,0 +1,164 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { estimateSectionScore, estimateToeicScores } from "../lib/toeic-score";
+import {
+  generateExamSchema,
+  importRowSchema,
+  singleQuestionSchema,
+} from "../lib/validation";
+import { formatDurationSpent, formatTimer } from "../lib/utils";
+import { checkRateLimit } from "../lib/rate-limit";
+import { parseVocabText } from "../lib/vocab-pdf-parser";
+
+describe("TOEIC score estimation", () => {
+  it("returns realistic bounds for Reading-only attempts", () => {
+    const zero = estimateToeicScores({
+      listeningCorrect: 0,
+      listeningTotal: 0,
+      readingCorrect: 0,
+      readingTotal: 100,
+    });
+    assert.equal(zero.listeningScore, null);
+    assert.equal(zero.readingScore, 5);
+    assert.equal(zero.estimatedTotalScore, null);
+
+    const perfect = estimateToeicScores({
+      listeningCorrect: 0,
+      listeningTotal: 0,
+      readingCorrect: 100,
+      readingTotal: 100,
+    });
+    assert.equal(perfect.readingScore, 495);
+  });
+
+  it("returns combined 10-990 estimated score when both sections exist", () => {
+    const res = estimateToeicScores({
+      listeningCorrect: 80,
+      listeningTotal: 100,
+      readingCorrect: 80,
+      readingTotal: 100,
+    });
+    assert.ok(res.listeningScore !== null && res.listeningScore >= 5);
+    assert.ok(res.readingScore !== null && res.readingScore >= 5);
+    assert.equal(
+      res.estimatedTotalScore,
+      res.listeningScore! + res.readingScore!
+    );
+  });
+
+  it("handles zero total gracefully", () => {
+    assert.equal(estimateSectionScore(0, 0, "READING"), 0);
+  });
+});
+
+describe("Zod schemas", () => {
+  it("rejects option D for Part 2 and requires option D for Part 5", () => {
+    const badP2 = singleQuestionSchema.safeParse({
+      part: 2,
+      topic: "Họp & Lịch trình",
+      difficulty: "EASY",
+      status: "APPROVED",
+      prompt: "When?",
+      optionA: "A",
+      optionB: "B",
+      optionC: "C",
+      optionD: null,
+      correctOption: "D",
+    });
+    assert.equal(badP2.success, false);
+
+    const badP5 = singleQuestionSchema.safeParse({
+      part: 5,
+      topic: "Ngữ pháp",
+      difficulty: "EASY",
+      status: "APPROVED",
+      prompt: "Test _______ blank.",
+      optionA: "a",
+      optionB: "b",
+      optionC: "c",
+      optionD: "",
+      correctOption: "A",
+    });
+    assert.equal(badP5.success, false);
+  });
+
+  it("accepts miniSize 40, 50, 100 and topic filter in generateExamSchema", () => {
+    const ok = generateExamSchema.safeParse({
+      type: "MINI_TEST",
+      mode: "EXAM",
+      miniSize: 40,
+      topic: "Ngữ pháp",
+    });
+    assert.equal(ok.success, true);
+
+    const bad = generateExamSchema.safeParse({
+      type: "MINI_TEST",
+      mode: "EXAM",
+      miniSize: 33,
+    });
+    assert.equal(bad.success, false);
+  });
+
+  it("requires groupKey for grouped Part 6/7 import rows", () => {
+    const bad = importRowSchema.safeParse({
+      rowNumber: 2,
+      groupKey: "",
+      part: 6,
+      topic: "Văn phòng & Công sở",
+      difficulty: "EASY",
+      status: "DRAFT",
+      prompt: "Blank [1]",
+      optionA: "a",
+      optionB: "b",
+      optionC: "c",
+      optionD: "d",
+      correctOption: "A",
+      passage: "Sample passage",
+    });
+    assert.equal(bad.success, false);
+  });
+});
+
+describe("Utils & rate limit", () => {
+  it("formats timers and duration spent accurately", () => {
+    assert.equal(formatTimer(125), "02:05");
+    assert.equal(formatTimer(3661), "01:01:01");
+    assert.equal(
+      formatDurationSpent(
+        "2027-01-01T00:00:00.000Z",
+        "2027-01-01T00:12:05.000Z"
+      ),
+      "12 phút 05 giây"
+    );
+  });
+
+  it("blocks requests exceeding rate limit window", () => {
+    const key = `test-rl-${Date.now()}`;
+    assert.equal(checkRateLimit(key, 2, 10_000).ok, true);
+    assert.equal(checkRateLimit(key, 2, 10_000).ok, true);
+    const blocked = checkRateLimit(key, 2, 10_000);
+    assert.equal(blocked.ok, false);
+  });
+});
+
+describe("Vocab PDF text parser", () => {
+  it("parses diverse teacher PDF formats and deduplicates entries", () => {
+    const sample = `
+      Page 1/3
+      1. approve (v) - phê duyệt
+      2. invoice /ˈɪnvɔɪs/ : hóa đơn thanh toán
+      call off (phr.v.) — hủy bỏ cuộc họp
+      budget proposal = đề xuất ngân sách
+      APPROVE (v) - trùng lặp nên bỏ qua
+      expense report\tbáo cáo chi phí
+    `;
+    const entries = parseVocabText(sample);
+    assert.equal(entries.length, 5);
+    assert.equal(entries[0].term, "approve");
+    assert.equal(entries[0].wordType, "VERB");
+    assert.equal(entries[1].phonetic, "/ˈɪnvɔɪs/");
+    assert.equal(entries[2].wordType, "PHRASAL_VERB");
+    assert.equal(entries[3].wordType, "COMPOUND");
+    assert.equal(entries[4].meaningVi, "báo cáo chi phí");
+  });
+});

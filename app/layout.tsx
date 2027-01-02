@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { Toaster } from "sonner";
+import { getSiteUrl } from "@/lib/utils";
 import "./globals.css";
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -11,9 +12,21 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "TOEIC Master VN — Luyện thi TOEIC Listening & Reading",
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: "TOEIC Master VN — Luyện thi TOEIC Reading & Từ vựng trực tuyến",
+    template: "%s | TOEIC Master VN",
+  },
   description:
-    "Nền tảng luyện thi TOEIC Listening & Reading trực tuyến giao diện tiếng Việt: Full Test 200 câu, Mini Test, luyện theo Part, chấm điểm ước tính 10–990 và thống kê tiến bộ.",
+    "Nền tảng luyện thi TOEIC trực tuyến giao diện tiếng Việt với 5.000 câu hỏi Reading (Part 5, 6, 7), 15.000 từ vựng kiểu Quizlet (Flashcard, Quiz, Game, quét PDF), chấm điểm ước tính và biểu đồ tiến bộ.",
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    siteName: "TOEIC Master VN",
+    title: "TOEIC Master VN — Luyện thi TOEIC Reading & Từ vựng trực tuyến",
+    description:
+      "5.000 câu hỏi Reading (Part 5, 6, 7), 15.000 từ vựng với Flashcard, 5 chế độ kiểm tra, trò chơi & scan PDF giáo viên.",
+  },
 };
 
 export default function RootLayout({
@@ -22,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={beVietnamPro.variable}>
+    <html lang="vi" className={`${beVietnamPro.variable} scroll-smooth`}>
       <body className="min-h-screen bg-background font-sans text-foreground">
         {children}
         <Toaster position="top-right" richColors closeButton />

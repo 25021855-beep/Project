@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AuthError, requireUserApi } from "@/lib/auth";
 import { generateAndSaveExam } from "@/lib/exam-generator";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { generateExamSchema } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
   try {
     const user = await requireUserApi();
+    const rl = checkRateLimit(`gen:${user.id}`, 12, 60_000);
+    if (!rl.ok) {
+      return NextResponse.json(
+        { error: `Bạn thao tác quá nhanh. Vui lòng thử lại sau ${rl.retryAfterSec} giây.` },
+        { status: 429 }
+      );
+    }
     const body = await request.json();
     const parsed = generateExamSchema.safeParse(body);
 

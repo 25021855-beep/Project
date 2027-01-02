@@ -30,10 +30,14 @@ type Shortfall = {
   note?: string;
 };
 
+type TopicOption = { name: string; count: number };
+
 function ExamGeneratorInner({
   approvedByPart,
+  topics,
 }: {
   approvedByPart: Record<number, number>;
+  topics: TopicOption[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -49,6 +53,7 @@ function ExamGeneratorInner({
   const [title, setTitle] = useState("");
   const [mode, setMode] = useState<"EXAM" | "PRACTICE">("EXAM");
   const [difficulty, setDifficulty] = useState<string>("");
+  const [topic, setTopic] = useState<string>("");
   const [miniSize, setMiniSize] = useState<40 | 50>(40);
   const [selectedParts, setSelectedParts] = useState<number[]>([5]);
   const [questionCount, setQuestionCount] = useState(20);
@@ -74,6 +79,7 @@ function ExamGeneratorInner({
         mode,
         autoStart: true,
         difficulty: difficulty || null,
+        topic: topic || null,
         ...(tab === "MINI_TEST" ? { miniSize } : {}),
         ...(tab === "PART_PRACTICE"
           ? {
@@ -280,7 +286,7 @@ function ExamGeneratorInner({
             </TabsContent>
           </Tabs>
 
-          <div className="grid gap-4 sm:grid-cols-3 border-t pt-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 border-t pt-5">
             <div className="space-y-1.5">
               <Label htmlFor="exam-title">Tên đề (tùy chọn)</Label>
               <Input
@@ -310,6 +316,20 @@ function ExamGeneratorInner({
                 <option value="EASY">Dễ</option>
                 <option value="MEDIUM">Trung bình</option>
                 <option value="HARD">Khó</option>
+              </NativeSelect>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Chủ đề (tùy chọn)</Label>
+              <NativeSelect
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+              >
+                <option value="">Tất cả chủ đề</option>
+                {topics.map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {t.name} ({t.count.toLocaleString("vi-VN")})
+                  </option>
+                ))}
               </NativeSelect>
             </div>
           </div>
@@ -379,12 +399,14 @@ function ExamGeneratorInner({
 
 export function ExamGeneratorForm({
   approvedByPart,
+  topics,
 }: {
   approvedByPart: Record<number, number>;
+  topics: TopicOption[];
 }) {
   return (
     <Suspense fallback={<div className="text-sm text-muted-foreground">Đang tải...</div>}>
-      <ExamGeneratorInner approvedByPart={approvedByPart} />
+      <ExamGeneratorInner approvedByPart={approvedByPart} topics={topics} />
     </Suspense>
   );
 }
