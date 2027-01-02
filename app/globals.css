@@ -205,6 +205,19 @@
   }
 }
 
+@keyframes chicken-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(3deg);
+  }
+}
+
+.animate-chicken-bob {
+  animation: chicken-bob 0.85s ease-in-out infinite;
+}
+
 .animate-page-enter {
   animation: page-enter 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -305,6 +318,7 @@
   .animate-page-enter,
   .page-stagger > * > *,
   .animate-pop-in,
+  .animate-chicken-bob,
   .skeleton-shimmer {
     animation: none !important;
   }

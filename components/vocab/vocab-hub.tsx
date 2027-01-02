@@ -12,7 +12,9 @@ import {
   Gamepad2,
   ListChecks,
   Loader2,
+  SpellCheck2,
   Star,
+  Target,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -42,6 +44,10 @@ import {
   MatchGameMode,
   SpeedQuizGameMode,
 } from "@/components/vocab/games-mode";
+import {
+  CatchChickenGameMode,
+  FillLettersGameMode,
+} from "@/components/vocab/extra-games-mode";
 import { PdfUploadDialog } from "@/components/vocab/pdf-upload-dialog";
 
 export type DeckSummary = {
@@ -60,7 +66,9 @@ type ActiveMode =
   | { kind: "FLASHCARD"; words: VocabWordClient[] }
   | { kind: "QUIZ"; words: VocabWordClient[]; quizType: QuizQuestionType }
   | { kind: "MATCH"; words: VocabWordClient[] }
-  | { kind: "SPEED"; words: VocabWordClient[] };
+  | { kind: "SPEED"; words: VocabWordClient[] }
+  | { kind: "FILL"; words: VocabWordClient[] }
+  | { kind: "CHICKEN"; words: VocabWordClient[] };
 
 export function VocabHub({
   systemDecks,
@@ -96,7 +104,7 @@ export function VocabHub({
   const [deletingDeckId, setDeletingDeckId] = useState<string | null>(null);
 
   async function launch(
-    kind: "FLASHCARD" | "QUIZ" | "MATCH" | "SPEED",
+    kind: "FLASHCARD" | "QUIZ" | "MATCH" | "SPEED" | "FILL" | "CHICKEN",
     opts?: { deckId?: string; onlyDue?: boolean; onlyStarred?: boolean; tag?: string }
   ) {
     const safeLimit = Math.min(MAX_VOCAB_SESSION_WORDS, Math.max(1, Math.floor(limit || 20)));
@@ -242,6 +250,24 @@ export function VocabHub({
   if (active.kind === "SPEED") {
     return (
       <SpeedQuizGameMode
+        words={active.words}
+        onExit={() => setActive({ kind: "HUB" })}
+        onProgressSynced={syncRefresh}
+      />
+    );
+  }
+  if (active.kind === "FILL") {
+    return (
+      <FillLettersGameMode
+        words={active.words}
+        onExit={() => setActive({ kind: "HUB" })}
+        onProgressSynced={syncRefresh}
+      />
+    );
+  }
+  if (active.kind === "CHICKEN") {
+    return (
+      <CatchChickenGameMode
         words={active.words}
         onExit={() => setActive({ kind: "HUB" })}
         onProgressSynced={syncRefresh}
@@ -467,69 +493,105 @@ export function VocabHub({
             </label>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-2">
-            <Button
-              size="lg"
-              className="h-auto py-3.5 flex-col gap-1"
-              disabled={loadingMode !== null}
-              onClick={() => launch("FLASHCARD")}
-            >
-              {loadingMode === "FLASHCARD" ? (
-                <Loader2 className="size-5 animate-spin" />
-              ) : (
-                <BookOpen className="size-5" />
-              )}
-              <span>Học Flashcard</span>
-              <span className="text-[11px] font-normal opacity-85">SM-2 · gắn sao · phát âm</span>
-            </Button>
+          <div className="space-y-3 pt-2">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Button
+                size="lg"
+                className="h-auto py-3.5 flex-col gap-1"
+                disabled={loadingMode !== null}
+                onClick={() => launch("FLASHCARD")}
+              >
+                {loadingMode === "FLASHCARD" ? (
+                  <Loader2 className="size-5 animate-spin" />
+                ) : (
+                  <BookOpen className="size-5" />
+                )}
+                <span>Học Flashcard</span>
+                <span className="text-[11px] font-normal opacity-85">Thẻ lật 3D · SM-2 · gắn sao · phát âm</span>
+              </Button>
 
-            <Button
-              size="lg"
-              variant="secondary"
-              className="h-auto py-3.5 flex-col gap-1"
-              disabled={loadingMode !== null}
-              onClick={() => launch("QUIZ")}
-            >
-              {loadingMode === "QUIZ" ? (
-                <Loader2 className="size-5 animate-spin" />
-              ) : (
-                <Brain className="size-5" />
-              )}
-              <span>Kiểm tra từ mới</span>
-              <span className="text-[11px] font-normal text-muted-foreground">Trắc nghiệm / Đ-S / Gõ từ</span>
-            </Button>
+              <Button
+                size="lg"
+                variant="secondary"
+                className="h-auto py-3.5 flex-col gap-1"
+                disabled={loadingMode !== null}
+                onClick={() => launch("QUIZ")}
+              >
+                {loadingMode === "QUIZ" ? (
+                  <Loader2 className="size-5 animate-spin" />
+                ) : (
+                  <Brain className="size-5" />
+                )}
+                <span>Kiểm tra từ mới</span>
+                <span className="text-[11px] font-normal text-muted-foreground">Trắc nghiệm · Đ/S · Gõ từ · Dictation</span>
+              </Button>
+            </div>
 
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-auto py-3.5 flex-col gap-1"
-              disabled={loadingMode !== null}
-              onClick={() => launch("MATCH")}
-            >
-              {loadingMode === "MATCH" ? (
-                <Loader2 className="size-5 animate-spin" />
-              ) : (
-                <Gamepad2 className="size-5 text-primary" />
-              )}
-              <span>Game Ghép thẻ</span>
-              <span className="text-[11px] font-normal text-muted-foreground">Đua tốc độ ghép cặp</span>
-            </Button>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-auto py-3.5 flex-col gap-1"
+                disabled={loadingMode !== null}
+                onClick={() => launch("MATCH")}
+              >
+                {loadingMode === "MATCH" ? (
+                  <Loader2 className="size-5 animate-spin" />
+                ) : (
+                  <Gamepad2 className="size-5 text-primary" />
+                )}
+                <span>Game Ghép thẻ</span>
+                <span className="text-[11px] font-normal text-muted-foreground">Đua tốc độ ghép cặp</span>
+              </Button>
 
-            <Button
-              size="lg"
-              variant="outline"
-              className="h-auto py-3.5 flex-col gap-1"
-              disabled={loadingMode !== null}
-              onClick={() => launch("SPEED")}
-            >
-              {loadingMode === "SPEED" ? (
-                <Loader2 className="size-5 animate-spin" />
-              ) : (
-                <Zap className="size-5 text-amber-500" />
-              )}
-              <span>Game Phản xạ nhanh</span>
-              <span className="text-[11px] font-normal text-muted-foreground">3 tim · combo điểm</span>
-            </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-auto py-3.5 flex-col gap-1"
+                disabled={loadingMode !== null}
+                onClick={() => launch("SPEED")}
+              >
+                {loadingMode === "SPEED" ? (
+                  <Loader2 className="size-5 animate-spin" />
+                ) : (
+                  <Zap className="size-5 text-amber-500" />
+                )}
+                <span>Game Phản xạ nhanh</span>
+                <span className="text-[11px] font-normal text-muted-foreground">3 tim · combo điểm</span>
+              </Button>
+
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-auto py-3.5 flex-col gap-1 border-indigo-200 hover:border-indigo-400"
+                disabled={loadingMode !== null}
+                onClick={() => launch("FILL")}
+              >
+                {loadingMode === "FILL" ? (
+                  <Loader2 className="size-5 animate-spin" />
+                ) : (
+                  <SpellCheck2 className="size-5 text-indigo-600" />
+                )}
+                <span>Game Điền chữ</span>
+                <span className="text-[11px] font-normal text-muted-foreground">Điền chữ cái bị ẩn</span>
+              </Button>
+
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-auto py-3.5 flex-col gap-1 border-emerald-200 hover:border-emerald-400"
+                disabled={loadingMode !== null}
+                onClick={() => launch("CHICKEN")}
+              >
+                {loadingMode === "CHICKEN" ? (
+                  <Loader2 className="size-5 animate-spin" />
+                ) : (
+                  <Target className="size-5 text-emerald-600" />
+                )}
+                <span>Game Bắt gà 🐔</span>
+                <span className="text-[11px] font-normal text-muted-foreground">Bắt gà mang nghĩa đúng</span>
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
