@@ -116,7 +116,10 @@ export function ResultReview({ items }: { items: ResultQuestionItem[] }) {
           Không có câu hỏi nào khớp bộ lọc.
         </Card>
       ) : (
-        <div className="space-y-4">
+        <div
+          key={`${filter}-${partFilter}-${safePage}`}
+          className="space-y-4 animate-panel-enter"
+        >
           {paged.map((q) => {
             const opts = [
               { key: "A", text: q.optionA },
@@ -129,7 +132,7 @@ export function ResultReview({ items }: { items: ResultQuestionItem[] }) {
               <Card
                 key={q.id}
                 className={cn(
-                  "gap-3 py-4",
+                  "gap-3 py-4 hover:shadow-md",
                   q.isCorrect
                     ? "border-emerald-200 bg-emerald-50/20"
                     : "border-rose-200 bg-rose-50/20"

@@ -402,14 +402,14 @@ export function ReviewHub({
                 type="button"
                 onClick={() => handlePickSelfOption(q.id, opt.key)}
                 className={cn(
-                  "rounded-lg border px-3 py-2 text-left text-xs sm:text-sm flex items-start gap-2 transition-all cursor-pointer",
+                  "rounded-lg border px-3 py-2 text-left text-xs sm:text-sm flex items-start gap-2 transition-all duration-200 cursor-pointer active:scale-[0.99]",
                   isRevealed && isCorrectOpt
-                    ? "border-emerald-500 bg-emerald-50 text-emerald-950 font-medium"
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-950 font-medium shadow-xs"
                     : isRevealed && (isPicked || isLastWrong) && !isCorrectOpt
                       ? "border-rose-400 bg-rose-50 text-rose-900"
                       : isPicked
                         ? "border-primary bg-primary/10 text-foreground"
-                        : "bg-card hover:border-primary/40 hover:bg-muted/40"
+                        : "bg-card hover:border-primary/40 hover:bg-muted/40 hover:translate-x-0.5"
                 )}
               >
                 <span
@@ -501,8 +501,8 @@ export function ReviewHub({
       )}
 
       {/* Tổng quan nhanh */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="py-4 gap-1">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 card-stagger">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
           <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Câu đã làm / Ngân hàng
@@ -517,7 +517,7 @@ export function ReviewHub({
           </CardContent>
         </Card>
 
-        <Card className="py-4 gap-1">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md">
           <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Câu sai cần ôn lại
@@ -529,7 +529,7 @@ export function ReviewHub({
           </CardContent>
         </Card>
 
-        <Card className="py-4 gap-1">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md">
           <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Câu đã đánh dấu xem lại
@@ -541,7 +541,7 @@ export function ReviewHub({
           </CardContent>
         </Card>
 
-        <Card className="py-4 gap-1">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
           <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Đoạn văn P6–P7 đã ôn
@@ -589,14 +589,20 @@ export function ReviewHub({
           </Button>
         </CardHeader>
 
-        {showAllTopics && (
-          <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className={cn(
+            "grid transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            showAllTopics ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+          )}
+        >
+          <div className="overflow-hidden">
+          <CardContent className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 pt-1 card-stagger">
             {/* Thẻ tất cả chủ đề */}
             <button
               type="button"
               onClick={() => selectTopic("")}
               className={cn(
-                "rounded-xl border p-4 text-left space-y-2.5 transition-all cursor-pointer hover:shadow-sm",
+                "rounded-xl border p-4 text-left space-y-2.5 transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]",
                 selectedTopic === ""
                   ? "border-primary bg-primary/5 ring-1 ring-primary"
                   : "bg-card hover:border-primary/40"
@@ -640,7 +646,7 @@ export function ReviewHub({
                   type="button"
                   onClick={() => selectTopic(t.topic)}
                   className={cn(
-                    "rounded-xl border p-4 text-left space-y-2.5 transition-all cursor-pointer hover:shadow-sm",
+                    "rounded-xl border p-4 text-left space-y-2.5 transition-all duration-200 cursor-pointer hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]",
                     active
                       ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "bg-card hover:border-primary/40"
@@ -710,7 +716,8 @@ export function ReviewHub({
               );
             })}
           </CardContent>
-        )}
+          </div>
+        </div>
       </Card>
 
       {/* Thanh lọc & điều khiển ôn tập */}
@@ -889,7 +896,10 @@ export function ReviewHub({
             </div>
           </Card>
         ) : (
-          <div className="space-y-5">
+          <div
+            key={`${scope}-${selectedTopic}-${partFilter}-${difficulty}-${safePage}`}
+            className="space-y-5 animate-panel-enter"
+          >
             {items.map((unit, unitIdx) => {
               const displayIdx = (safePage - 1) * PAGE_SIZE + unitIdx + 1;
 
@@ -1004,7 +1014,7 @@ export function ReviewHub({
                     <div className="grid lg:grid-cols-12">
                       {/* Cột trái: Đoạn văn (cuộn độc lập trên máy tính) */}
                       {!isCollapsed && (
-                        <div className="lg:col-span-6 border-b lg:border-b-0 lg:border-r bg-slate-50/60 p-5 space-y-4 lg:max-h-[680px] lg:overflow-y-auto custom-scrollbar">
+                        <div className="animate-panel-enter lg:col-span-6 border-b lg:border-b-0 lg:border-r bg-slate-50/60 p-5 space-y-4 lg:max-h-[680px] lg:overflow-y-auto custom-scrollbar">
                           {unit.passage && (
                             <div className="space-y-1.5">
                               {(unit.passage2 || unit.passage3) && (

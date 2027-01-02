@@ -99,8 +99,8 @@ export function ProfileForm({ profile, stats }: ProfileFormProps) {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="py-4 gap-1">
+      <div className="grid gap-4 sm:grid-cols-3 card-stagger">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
           <CardHeader className="px-5 pb-0">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Đề đã tạo
@@ -108,7 +108,7 @@ export function ProfileForm({ profile, stats }: ProfileFormProps) {
           </CardHeader>
           <CardContent className="text-2xl font-bold">{stats.totalExams}</CardContent>
         </Card>
-        <Card className="py-4 gap-1">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
           <CardHeader className="px-5 pb-0">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Lượt bài đã nộp
@@ -116,7 +116,7 @@ export function ProfileForm({ profile, stats }: ProfileFormProps) {
           </CardHeader>
           <CardContent className="text-2xl font-bold">{stats.submittedAttempts}</CardContent>
         </Card>
-        <Card className="py-4 gap-1">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
           <CardHeader className="px-5 pb-0">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Điểm Reading cao nhất

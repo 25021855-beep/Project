@@ -255,8 +255,8 @@ export function QuizMode({
     const pct = items.length > 0 ? Math.round((scoreCount / items.length) * 100) : 0;
 
     return (
-      <div className="mx-auto max-w-3xl space-y-5">
-        <Card className="text-center py-6">
+      <div className="mx-auto max-w-3xl space-y-5 animate-pop-in">
+        <Card className="text-center py-6 shadow-sm">
           <CardHeader>
             <CardTitle className="text-2xl">Hoàn thành bài kiểm tra!</CardTitle>
           </CardHeader>

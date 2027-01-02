@@ -701,7 +701,7 @@ export function AttemptWorkspace({
       <div className="mx-auto flex w-full max-w-7xl flex-1 gap-5 p-4 sm:p-5">
         <div className="min-w-0 flex-1 space-y-4">
           {currentUnit && (
-            <>
+            <div key={currentUnit.unitKey} className="space-y-4 animate-panel-enter">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="font-bold text-base">
@@ -801,7 +801,7 @@ export function AttemptWorkspace({
                   )}
                 </Button>
               </div>
-            </>
+            </div>
           )}
         </div>
 
@@ -816,8 +816,8 @@ export function AttemptWorkspace({
 
       {/* Ngăn bảng số câu mobile */}
       {mobilePaletteOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex justify-end bg-slate-950/50">
-          <div className="w-80 max-w-[85vw] h-full bg-card p-4 overflow-y-auto custom-scrollbar shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 lg:hidden flex justify-end bg-slate-950/50 backdrop-blur-[2px] animate-in fade-in-0 duration-200">
+          <div className="w-80 max-w-[85vw] h-full bg-card p-4 overflow-y-auto custom-scrollbar shadow-xl space-y-4 animate-in slide-in-from-right duration-250">
             <div className="flex items-center justify-between border-b pb-3">
               <h3 className="font-semibold">Bảng câu hỏi</h3>
               <Button

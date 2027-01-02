@@ -228,57 +228,69 @@ export function VocabHub({
 
   if (active.kind === "FLASHCARD") {
     return (
-      <FlashcardMode
-        initialWords={active.words}
-        onExit={() => setActive({ kind: "HUB" })}
-        onProgressSynced={syncRefresh}
-      />
+      <div className="animate-panel-enter">
+        <FlashcardMode
+          initialWords={active.words}
+          onExit={() => setActive({ kind: "HUB" })}
+          onProgressSynced={syncRefresh}
+        />
+      </div>
     );
   }
   if (active.kind === "QUIZ") {
     return (
-      <QuizMode
-        words={active.words}
-        quizType={active.quizType}
-        onExit={() => setActive({ kind: "HUB" })}
-        onProgressSynced={syncRefresh}
-      />
+      <div className="animate-panel-enter">
+        <QuizMode
+          words={active.words}
+          quizType={active.quizType}
+          onExit={() => setActive({ kind: "HUB" })}
+          onProgressSynced={syncRefresh}
+        />
+      </div>
     );
   }
   if (active.kind === "MATCH") {
     return (
-      <MatchGameMode
-        words={active.words}
-        onExit={() => setActive({ kind: "HUB" })}
-        onProgressSynced={syncRefresh}
-      />
+      <div className="animate-panel-enter">
+        <MatchGameMode
+          words={active.words}
+          onExit={() => setActive({ kind: "HUB" })}
+          onProgressSynced={syncRefresh}
+        />
+      </div>
     );
   }
   if (active.kind === "SPEED") {
     return (
-      <SpeedQuizGameMode
-        words={active.words}
-        onExit={() => setActive({ kind: "HUB" })}
-        onProgressSynced={syncRefresh}
-      />
+      <div className="animate-panel-enter">
+        <SpeedQuizGameMode
+          words={active.words}
+          onExit={() => setActive({ kind: "HUB" })}
+          onProgressSynced={syncRefresh}
+        />
+      </div>
     );
   }
   if (active.kind === "FILL") {
     return (
-      <FillLettersGameMode
-        words={active.words}
-        onExit={() => setActive({ kind: "HUB" })}
-        onProgressSynced={syncRefresh}
-      />
+      <div className="animate-panel-enter">
+        <FillLettersGameMode
+          words={active.words}
+          onExit={() => setActive({ kind: "HUB" })}
+          onProgressSynced={syncRefresh}
+        />
+      </div>
     );
   }
   if (active.kind === "CHICKEN") {
     return (
-      <CatchChickenGameMode
-        words={active.words}
-        onExit={() => setActive({ kind: "HUB" })}
-        onProgressSynced={syncRefresh}
-      />
+      <div className="animate-panel-enter">
+        <CatchChickenGameMode
+          words={active.words}
+          onExit={() => setActive({ kind: "HUB" })}
+          onProgressSynced={syncRefresh}
+        />
+      </div>
     );
   }
 
@@ -306,8 +318,8 @@ export function VocabHub({
       </div>
 
       {/* Thống kê & lối tắt SRS / Gắn sao */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="py-4 gap-1">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 card-stagger">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
           <CardHeader className="px-5 pb-0">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Kho từ vựng hệ thống
@@ -317,7 +329,7 @@ export function VocabHub({
             {totalSystemWords.toLocaleString("vi-VN")}
           </CardContent>
         </Card>
-        <Card className="py-4 gap-1">
+        <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
           <CardHeader className="px-5 pb-0">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Từ bạn đã thuộc
@@ -327,7 +339,7 @@ export function VocabHub({
             {masteredTotal.toLocaleString("vi-VN")}
           </CardContent>
         </Card>
-        <Card className="py-4 gap-1.5 border-amber-200/80 bg-amber-50/40">
+        <Card className="py-4 gap-1.5 border-amber-200/80 bg-amber-50/40 hover:-translate-y-0.5 hover:shadow-md">
           <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
             <CardTitle className="text-xs font-medium text-amber-800">
               Cần ôn hôm nay (SRS)
@@ -353,7 +365,7 @@ export function VocabHub({
             )}
           </CardContent>
         </Card>
-        <Card className="py-4 gap-1.5">
+        <Card className="py-4 gap-1.5 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md">
           <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Từ đã gắn sao
@@ -607,9 +619,9 @@ export function VocabHub({
       {userDecks.length > 0 && (
         <div className="space-y-3">
           <h2 className="text-lg font-bold">Bộ từ cá nhân của bạn ({userDecks.length})</h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 card-stagger">
             {userDecks.map((d) => (
-              <Card key={d.id} className="py-4 gap-3 justify-between">
+              <Card key={d.id} className="py-4 gap-3 justify-between hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
                 <CardHeader className="px-5 pb-0">
                   <div className="flex items-center justify-between gap-2">
                     <Badge variant={d.sourceType === "PDF" ? "warning" : "secondary"}>
@@ -666,9 +678,9 @@ export function VocabHub({
         <h2 className="text-lg font-bold">
           Kho chủ đề hệ thống ({systemDecks.length} chủ đề)
         </h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 card-stagger">
           {systemDecks.map((d) => (
-            <Card key={d.id} className="py-4 gap-3 justify-between hover:border-primary/40 transition-colors">
+            <Card key={d.id} className="py-4 gap-3 justify-between hover:-translate-y-1 hover:border-primary/40 hover:shadow-md">
               <CardHeader className="px-5 pb-0">
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant="secondary">Hệ thống</Badge>

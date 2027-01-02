@@ -165,7 +165,7 @@ export function MatchGameMode({
 
   if (finished) {
     return (
-      <Card className="mx-auto max-w-lg text-center py-8 space-y-4">
+      <Card className="mx-auto max-w-lg text-center py-8 space-y-4 animate-pop-in shadow-sm">
         <CardHeader>
           <Trophy className="size-12 text-amber-500 mx-auto" />
           <CardTitle className="text-2xl">Hoàn thành Ghép thẻ!</CardTitle>
@@ -383,7 +383,7 @@ export function SpeedQuizGameMode({
   if (finished) {
     const correctCnt = answered.filter((a) => a.ok).length;
     return (
-      <Card className="mx-auto max-w-lg text-center py-8 space-y-4">
+      <Card className="mx-auto max-w-lg text-center py-8 space-y-4 animate-pop-in shadow-sm">
         <CardHeader>
           <Zap className="size-12 text-amber-500 mx-auto" />
           <CardTitle className="text-2xl">

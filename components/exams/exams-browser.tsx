@@ -138,13 +138,19 @@ export function ExamsBrowser({ exams }: { exams: SavedExamCardItem[] }) {
           Không tìm thấy đề thi nào phù hợp bộ lọc.
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          key={typeFilter || "all"}
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 card-stagger"
+        >
           {filtered.map((exam) => {
             const latest = exam.latestAttempt;
             const isInProgress = Boolean(latest && latest.isActive);
 
             return (
-              <Card key={exam.id} className="justify-between">
+              <Card
+                key={exam.id}
+                className="justify-between hover:-translate-y-1 hover:border-primary/35 hover:shadow-md"
+              >
                 <CardHeader>
                   <div className="flex flex-wrap items-center gap-1.5 mb-1">
                     <Badge variant="default">

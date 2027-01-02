@@ -236,6 +236,17 @@
   animation: pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.card-stagger > * {
+  animation: section-cascade 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.card-stagger > *:nth-child(1) { animation-delay: 15ms; }
+.card-stagger > *:nth-child(2) { animation-delay: 45ms; }
+.card-stagger > *:nth-child(3) { animation-delay: 75ms; }
+.card-stagger > *:nth-child(4) { animation-delay: 105ms; }
+.card-stagger > *:nth-child(5) { animation-delay: 135ms; }
+.card-stagger > *:nth-child(6) { animation-delay: 165ms; }
+.card-stagger > *:nth-child(n + 7) { animation-delay: 195ms; }
+
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
@@ -317,6 +328,7 @@
   .animate-bar-grow,
   .animate-page-enter,
   .page-stagger > * > *,
+  .card-stagger > *,
   .animate-pop-in,
   .animate-chicken-bob,
   .skeleton-shimmer {
