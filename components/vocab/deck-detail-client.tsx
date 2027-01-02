@@ -35,6 +35,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { VOCAB_WORD_TYPE_LABELS, VOCAB_WORD_TYPE_SHORT } from "@/lib/vocab";
 import { cn } from "@/lib/utils";
 import {
@@ -89,6 +90,9 @@ export function DeckDetailClient({
   const [form, setForm] = useState(EMPTY_FORM);
   const [savingWord, setSavingWord] = useState(false);
   const [deletingWordId, setDeletingWordId] = useState<string | null>(null);
+  const [pendingDeleteWord, setPendingDeleteWord] = useState<VocabWordClient | null>(null);
+  const [deleteDeckOpen, setDeleteDeckOpen] = useState(false);
+  const [deletingDeck, setDeletingDeck] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -202,8 +206,13 @@ export function DeckDetailClient({
     }
   }
 
-  async function handleDeleteWord(w: VocabWordClient) {
-    if (!window.confirm(`Xóa từ "${w.term}" khỏi bộ từ này?`)) return;
+  function handleDeleteWord(w: VocabWordClient) {
+    setPendingDeleteWord(w);
+  }
+
+  async function confirmDeleteWord() {
+    if (!pendingDeleteWord) return;
+    const w = pendingDeleteWord;
     setDeletingWordId(w.id);
     try {
       const res = await fetch(`/api/vocab/words/${w.id}`, { method: "DELETE" });
@@ -213,6 +222,7 @@ export function DeckDetailClient({
       }
       setWords((prev) => prev.filter((item) => item.id !== w.id));
       setDeck((prev) => ({ ...prev, wordCount: Math.max(0, prev.wordCount - 1) }));
+      setPendingDeleteWord(null);
       toast.success("Đã xóa từ.");
       router.refresh();
     } finally {
@@ -240,15 +250,24 @@ export function DeckDetailClient({
     }
   }
 
-  async function handleDeleteDeck() {
-    if (!window.confirm(`Xóa toàn bộ bộ từ "${deck.title}" (${deck.wordCount} từ)?`)) return;
-    const res = await fetch(`/api/vocab/decks/${deck.id}`, { method: "DELETE" });
-    if (!res.ok) {
-      toast.error("Không thể xóa bộ từ.");
-      return;
+  function handleDeleteDeck() {
+    setDeleteDeckOpen(true);
+  }
+
+  async function confirmDeleteDeck() {
+    setDeletingDeck(true);
+    try {
+      const res = await fetch(`/api/vocab/decks/${deck.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        toast.error("Không thể xóa bộ từ.");
+        return;
+      }
+      setDeleteDeckOpen(false);
+      toast.success("Đã xóa bộ từ.");
+      router.push("/vocab");
+    } finally {
+      setDeletingDeck(false);
     }
-    toast.success("Đã xóa bộ từ.");
-    router.push("/vocab");
   }
 
   if (mode === "FLASHCARD") {
@@ -604,6 +623,25 @@ export function DeckDetailClient({
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteWord)}
+        onOpenChange={(next) => !next && setPendingDeleteWord(null)}
+        title="Xóa từ vựng?"
+        description={`Bạn chắc chắn muốn xóa từ "${pendingDeleteWord?.term ?? ""}" khỏi bộ từ này?`}
+        loading={Boolean(deletingWordId)}
+        onConfirm={confirmDeleteWord}
+      />
+
+      <ConfirmDialog
+        open={deleteDeckOpen}
+        onOpenChange={setDeleteDeckOpen}
+        title="Xóa bộ từ này?"
+        description={`Toàn bộ bộ từ "${deck.title}" (${deck.wordCount} từ) sẽ bị xóa vĩnh viễn.`}
+        confirmLabel="Xóa bộ từ"
+        loading={deletingDeck}
+        onConfirm={confirmDeleteDeck}
+      />
     </div>
   );
 }

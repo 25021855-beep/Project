@@ -40,6 +40,7 @@ import {
 } from "@/components/admin/group-form-dialog";
 import { ImportDialog } from "@/components/admin/import-dialog";
 import { AdminVocabPanel } from "@/components/admin/admin-vocab-panel";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ACTIVE_PARTS, DIFFICULTY_LABELS, LISTENING_ENABLED, PART_INFO, STATUS_LABELS } from "@/lib/toeic";
 
 export type BankItem = {
@@ -92,6 +93,8 @@ export function AdminConsole({
   const [editingGroup, setEditingGroup] = useState<GroupRecord | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [adminSection, setAdminSection] = useState<"questions" | "vocab">("questions");
+  const [pendingDelete, setPendingDelete] = useState<BankItem | null>(null);
+  const [deletingItem, setDeletingItem] = useState(false);
 
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -164,24 +167,29 @@ export function AdminConsole({
     refreshAll();
   }
 
-  async function handleDelete(item: BankItem) {
-    const label =
-      item.kind === "group"
-        ? `nhóm câu hỏi (${item.questionCount} câu con)`
-        : "câu hỏi này";
-    if (!window.confirm(`Bạn chắc chắn muốn xóa ${label}?`)) return;
+  function handleDelete(item: BankItem) {
+    setPendingDelete(item);
+  }
 
-    const url =
-      item.kind === "single"
-        ? `/api/admin/questions/${item.id}`
-        : `/api/admin/groups/${item.id}`;
-    const res = await fetch(url, { method: "DELETE" });
-    if (!res.ok) {
-      toast.error("Xóa thất bại.");
-      return;
+  async function confirmDeleteItem() {
+    if (!pendingDelete) return;
+    setDeletingItem(true);
+    try {
+      const url =
+        pendingDelete.kind === "single"
+          ? `/api/admin/questions/${pendingDelete.id}`
+          : `/api/admin/groups/${pendingDelete.id}`;
+      const res = await fetch(url, { method: "DELETE" });
+      if (!res.ok) {
+        toast.error("Xóa thất bại.");
+        return;
+      }
+      setPendingDelete(null);
+      toast.success("Đã xóa thành công.");
+      refreshAll();
+    } finally {
+      setDeletingItem(false);
     }
-    toast.success("Đã xóa thành công.");
-    refreshAll();
   }
 
   const totalPages = Math.max(1, Math.ceil(total / 20));
@@ -542,6 +550,18 @@ export function AdminConsole({
         open={importOpen}
         onOpenChange={setImportOpen}
         onImported={refreshAll}
+      />
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(next) => !next && setPendingDelete(null)}
+        title="Xác nhận xóa"
+        description={
+          pendingDelete?.kind === "group"
+            ? `Bạn chắc chắn muốn xóa nhóm câu hỏi này (${pendingDelete.questionCount} câu con)? Hành động này không thể hoàn tác.`
+            : "Bạn chắc chắn muốn xóa câu hỏi này? Hành động này không thể hoàn tác."
+        }
+        loading={deletingItem}
+        onConfirm={confirmDeleteItem}
       />
         </>
       )}

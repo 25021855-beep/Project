@@ -17,6 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Table,
   TableBody,
@@ -72,6 +73,8 @@ export function AdminVocabPanel() {
   const [editing, setEditing] = useState<AdminWord | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [pendingDeleteWord, setPendingDeleteWord] = useState<AdminWord | null>(null);
+  const [deletingWord, setDeletingWord] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -160,17 +163,27 @@ export function AdminVocabPanel() {
     }
   }
 
-  async function handleDelete(w: AdminWord) {
-    if (!window.confirm(`Xóa từ "${w.term}" khỏi kho hệ thống?`)) return;
-    const res = await fetch(`/api/admin/vocab/words/${w.id}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) {
-      toast.error("Xóa thất bại.");
-      return;
+  function handleDelete(w: AdminWord) {
+    setPendingDeleteWord(w);
+  }
+
+  async function confirmDeleteWord() {
+    if (!pendingDeleteWord) return;
+    setDeletingWord(true);
+    try {
+      const res = await fetch(`/api/admin/vocab/words/${pendingDeleteWord.id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        toast.error("Xóa thất bại.");
+        return;
+      }
+      setPendingDeleteWord(null);
+      toast.success("Đã xóa từ.");
+      setRefreshTick((t) => t + 1);
+    } finally {
+      setDeletingWord(false);
     }
-    toast.success("Đã xóa từ.");
-    setRefreshTick((t) => t + 1);
   }
 
   const totalPages = Math.max(1, Math.ceil(total / 20));
@@ -404,6 +417,15 @@ export function AdminVocabPanel() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteWord)}
+        onOpenChange={(next) => !next && setPendingDeleteWord(null)}
+        title="Xóa từ hệ thống?"
+        description={`Bạn chắc chắn muốn xóa từ "${pendingDeleteWord?.term ?? ""}" khỏi kho hệ thống?`}
+        loading={deletingWord}
+        onConfirm={confirmDeleteWord}
+      />
     </div>
   );
 }

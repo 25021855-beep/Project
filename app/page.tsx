@@ -99,9 +99,9 @@ export default async function HomePage() {
       icon: BookText,
     },
     {
-      staticValue: "5 + 2",
+      staticValue: "6 + 4",
       label: "Kiểm tra & Trò chơi từ vựng",
-      detail: "5 chế độ quiz · Match Game & Speed Quiz",
+      detail: "6 chế độ quiz (gồm Dictation) · Ghép thẻ, Phản xạ, Điền chữ, Bắt gà",
       icon: Gamepad2,
     },
     {
@@ -136,7 +136,7 @@ export default async function HomePage() {
     {
       icon: FileUp,
       title: "Từ vựng kiểu Quizlet & quét PDF giáo viên",
-      desc: "Học flashcard phát âm tiếng Anh, làm quiz 5 chế độ, chơi game tốc độ/ghép thẻ và tải file PDF/TXT/CSV để tự động trích xuất từ vựng cá nhân.",
+      desc: "Flashcard 3D + SM-2, gắn sao từ khó, 6 kiểu kiểm tra (có Dictation), 4 trò chơi (Ghép thẻ, Phản xạ, Điền chữ, Bắt gà), tạo/xuất bộ từ Excel/CSV & quét PDF.",
     },
     {
       icon: ShieldCheck,
@@ -154,14 +154,14 @@ export default async function HomePage() {
     },
     {
       icon: Target,
-      title: "Kiểm tra 5 chế độ Quizlet",
-      desc: "Trắc nghiệm Anh → Việt, Việt → Anh, Đúng/Sai, Gõ từ (có gợi ý) và Trộn lẫn. Xong bài được làm lại ngay các từ sai.",
+      title: "Kiểm tra 6 chế độ Quizlet",
+      desc: "Anh → Việt, Việt → Anh, Đúng/Sai, Gõ từ (gợi ý), Nghe & gõ chính tả (Dictation) và Trộn lẫn. Xong bài ôn lại ngay từ sai.",
       badge: "1–200 từ/lượt",
     },
     {
       icon: Gamepad2,
-      title: "2 Trò chơi ghi nhớ nhanh",
-      desc: "Match Game ghép cặp tính giờ (+2s phạt khi chọn sai) và Speed Quiz 3 mạng, 8 giây/câu cùng chuỗi combo ×3.",
+      title: "4 Trò chơi ghi nhớ nhanh",
+      desc: "Ghép thẻ tính giờ, Phản xạ nhanh (3 tim · combo ×3), Điền chữ cái bị ẩn và Bắt gà 🐔 mang nghĩa đúng — đồng bộ SM-2.",
       badge: "Phản xạ từ vựng",
     },
     {
@@ -366,8 +366,8 @@ export default async function HomePage() {
                   <div className="space-y-2 text-xs">
                     {[
                       { icon: BookOpenCheck, label: "Đề Reading chuẩn 100 câu (75 phút)" },
-                      { icon: Volume2, label: "Flashcard 3D phát âm & 5 kiểu kiểm tra" },
-                      { icon: FileUp, label: "Tải PDF từ vựng giáo viên & xóa sau khi thuộc" },
+                      { icon: Volume2, label: "Flashcard 3D SM-2 & 6 kiểu kiểm tra (có Dictation)" },
+                      { icon: Gamepad2, label: "4 game: Ghép thẻ, Phản xạ, Điền chữ & Bắt gà" },
                     ].map((row) => {
                       const Icon = row.icon;
                       return (

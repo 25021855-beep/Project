@@ -22,14 +22,14 @@ export const metadata: Metadata = {
     template: "%s | TOEIC Master VN",
   },
   description:
-    "Nền tảng luyện thi TOEIC trực tuyến giao diện tiếng Việt với 5.000 câu hỏi Reading (Part 5, 6, 7), 15.000 từ vựng kiểu Quizlet (Flashcard, Quiz, Game, quét PDF), chấm điểm ước tính và biểu đồ tiến bộ.",
+    "Nền tảng luyện thi TOEIC trực tuyến giao diện tiếng Việt với 5.000 câu hỏi Reading (Part 5, 6, 7), 15.000 từ vựng kiểu Quizlet (Flashcard 3D SM-2, 6 chế độ kiểm tra có Dictation, 4 trò chơi, quét PDF), chấm điểm ước tính và biểu đồ tiến bộ.",
   openGraph: {
     type: "website",
     locale: "vi_VN",
     siteName: "TOEIC Master VN",
     title: "TOEIC Master VN — Luyện thi TOEIC Reading & Từ vựng trực tuyến",
     description:
-      "5.000 câu hỏi Reading (Part 5, 6, 7), 15.000 từ vựng với Flashcard, 5 chế độ kiểm tra, trò chơi & scan PDF giáo viên.",
+      "5.000 câu hỏi Reading (Part 5, 6, 7), 15.000 từ vựng với Flashcard 3D SM-2, 6 chế độ kiểm tra, 4 trò chơi & scan PDF giáo viên.",
   },
 };
 

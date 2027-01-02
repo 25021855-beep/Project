@@ -245,7 +245,7 @@ export function LandingPreviewTabs() {
                 <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
                   <span className="rounded-md border bg-muted/40 px-2 py-1">Space: Lật thẻ</span>
                   <span className="rounded-md border bg-muted/40 px-2 py-1">← / →: Chuyển từ</span>
-                  <span className="rounded-md border bg-muted/40 px-2 py-1">1 / 2: Đánh dấu thuộc</span>
+                  <span className="rounded-md border bg-muted/40 px-2 py-1">1 / 2 / 3: Đánh giá SM-2</span>
                 </div>
               </div>
 
@@ -253,19 +253,19 @@ export function LandingPreviewTabs() {
                 <div className="rounded-xl border p-4 space-y-1.5 bg-muted/20 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-xs">
                   <div className="flex items-center gap-2 font-semibold text-sm">
                     <CheckCircle2 className="size-4 text-primary" />
-                    Kiểm tra kiểu Quizlet (5 chế độ)
+                    Kiểm tra kiểu Quizlet (6 chế độ)
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Trắc nghiệm Anh → Việt, Việt → Anh, Đúng/Sai, Gõ từ có gợi ý và chế độ Trộn lẫn.
+                    Anh → Việt, Việt → Anh, Đúng/Sai, Gõ từ có gợi ý, Nghe &amp; gõ (Dictation) và Trộn lẫn.
                   </p>
                 </div>
                 <div className="rounded-xl border p-4 space-y-1.5 bg-muted/20 transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xs">
                   <div className="flex items-center gap-2 font-semibold text-sm">
                     <Gamepad2 className="size-4 text-emerald-600" />
-                    2 Trò chơi tương tác
+                    4 Trò chơi tương tác
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Match Game ghép cặp tính giờ (+2s khi sai) &amp; Speed Quiz 3 mạng, chuỗi combo ×3.
+                    Ghép thẻ, Phản xạ nhanh (3 tim · combo ×3), Điền chữ cái ẩn và Bắt gà 🐔 mang nghĩa đúng.
                   </p>
                 </div>
                 <div className="rounded-xl border p-4 space-y-1.5 bg-muted/20 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-xs">

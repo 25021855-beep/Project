@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Home, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/utils/supabase/client";
 import { resetPasswordSchema } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -56,8 +56,19 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
-      <Card className="w-full max-w-md shadow-sm">
-        <CardHeader className="space-y-2">
+      <Card className="relative w-full max-w-md shadow-lg animate-pop-in">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="absolute top-3.5 left-3.5 h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+          asChild
+        >
+          <Link href="/">
+            <Home className="size-3.5" />
+            Trang chủ
+          </Link>
+        </Button>
+        <CardHeader className="space-y-2 pt-11">
           <CardTitle className="text-2xl">Đặt lại mật khẩu</CardTitle>
           <CardDescription>
             Nhập mật khẩu mới cho tài khoản của bạn
@@ -72,9 +83,8 @@ export default function ResetPasswordPage() {
             )}
             <div className="space-y-1.5">
               <Label htmlFor="password">Mật khẩu mới (tối thiểu 8 ký tự)</Label>
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
@@ -83,9 +93,8 @@ export default function ResetPasswordPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="confirmPassword">Xác nhận mật khẩu mới</Label>
-              <Input
+              <PasswordInput
                 id="confirmPassword"
-                type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"

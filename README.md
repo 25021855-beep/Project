@@ -2,9 +2,12 @@
 
 Ứng dụng luyện thi TOEIC full-stack giao diện tiếng Việt, responsive trên máy tính và điện thoại. Trang chủ (`/`) là giao diện giới thiệu chi tiết có hiệu ứng chuyển tiếp; toàn bộ không gian học tập (`/dashboard`, `/exams`, `/vocab`, `/history`, `/profile`, `/admin`) chỉ mở sau khi đăng nhập.
 
+**Website chính thức**: https://toeic-master-vn.vercel.app
+
 Hiện gồm:
 - **Reading (Part 5, 6, 7)**: **5.000 câu hỏi đã duyệt** (`P5: 1.668 · P6: 1.668 · P7: 1.664`). Phần Nghe (**Listening Part 1–4**) được giữ nguyên trong schema DB và có thể bật lại bất cứ lúc nào bằng cách đổi `LISTENING_ENABLED = true` trong [lib/toeic.ts](lib/toeic.ts).
-- **Từ vựng kiểu Quizlet (`/vocab`)**: **15.000 từ vựng hệ thống** chia theo **15 chủ đề**, hỗ trợ Flashcard 3D phát âm, 5 chế độ kiểm tra, 2 trò chơi (Match Game & Speed Quiz), tối đa 200 từ/lượt và upload/tự quét file PDF/TXT/CSV của giáo viên.
+- **Từ vựng kiểu Quizlet (`/vocab`)**: **15.000 từ vựng hệ thống** chia theo **15 chủ đề**, hỗ trợ Flashcard 3D phát âm + lặp lại ngắt quãng **SM-2**, **gắn sao từ khó**, **6 chế độ kiểm tra** (gồm **Dictation**), **4 trò chơi** (`Ghép thẻ`, `Phản xạ nhanh`, `Điền chữ`, `Bắt gà`), tối đa 200 từ/lượt, tự tạo/sửa/xóa bộ từ thủ công, quét file **PDF/TXT/CSV** của giáo viên và **xuất Excel/CSV / In**.
+- **Giao diện `shadcn/ui` hiện đại**: thanh tiến độ chuyển trang (`RouteProgressBar`), hiệu ứng chuyển cảnh mượt, bảng điều hướng nhanh **`Ctrl + K`**, ngăn kéo `Sheet` trên điện thoại và hộp thoại xác nhận `ConfirmDialog` đồng bộ.
 
 ## Công nghệ sử dụng
 - **Next.js 16** (App Router, `proxy.ts`), TypeScript, Tailwind CSS v4, shadcn/ui (Radix UI), Zustand, Zod
@@ -87,8 +90,8 @@ Vào **Supabase Dashboard (`owyzpztsakzjeoqmgqks`) → Authentication → URL Co
   - Tự lưu `400ms` + sao lưu `localStorage` + `flushSave` khi nhấn **Thoát**, đồng hồ đồng bộ giờ server & tự nộp khi hết giờ
 - **Kết quả & Thống kê (`/attempts/[id]/result`, `/history`)**:
   - Chấm điểm server, quy đổi **điểm Reading ước tính (5–495)**, phân trang xem lại 20 câu/trang, lọc đúng/sai/đánh dấu/theo Part, xem đoạn đôi `passage2`/`passage3`, biểu đồ tiến bộ và làm lại câu sai
-- **Quản trị (`/admin`)**: phân trang thật từ PostgreSQL cho toàn bộ 5.000+ câu, tìm/lọc/duyệt nhanh, upload ảnh/MP3 riêng tư bằng Signed URL, nhập hàng loạt Excel/CSV có file mẫu và xem trước lỗi từng dòng.
-- **Bảo mật & độ ổn định**: RLS trên cả 10 bảng nghiệp vụ (gồm `vocab_decks`, `vocab_words`, `vocab_progress`), không lộ đáp án trước khi nộp, rate-limit API nhạy cảm, security headers trong `vercel.json`, `sitemap.xml` & `robots.txt`, trang lỗi/404 tiếng Việt tùy chỉnh (`app/error.tsx`, `app/not-found.tsx`, `app/global-error.tsx`).
+- **Quản trị (`/admin`)**: tab **Ngân hàng câu hỏi** (phân trang thật từ PostgreSQL, upload ảnh/MP3 riêng tư bằng Signed URL, nhập Excel/CSV) & tab **Kho từ vựng hệ thống** (thêm/sửa/xóa từ vựng theo chủ đề).
+- **Bảo mật & độ ổn định**: RLS trên cả 10 bảng nghiệp vụ (gồm `vocab_decks`, `vocab_words`, `vocab_progress`), không lộ đáp án trước khi nộp, chống nộp trùng bài thi nguyên tử, rate-limit API nhạy cảm, HSTS + CSP trong `vercel.json`, `sitemap.xml`, `robots.txt`, PWA `manifest.webmanifest`, ảnh chia sẻ `opengraph-image`, Vercel Web Analytics & Speed Insights, trang lỗi/404 tiếng Việt tùy chỉnh.
 
 ---
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Home, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 import { forgotPasswordSchema } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
@@ -49,8 +49,19 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
-      <Card className="w-full max-w-md shadow-sm">
-        <CardHeader className="space-y-2">
+      <Card className="relative w-full max-w-md shadow-lg animate-pop-in">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="absolute top-3.5 left-3.5 h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+          asChild
+        >
+          <Link href="/">
+            <Home className="size-3.5" />
+            Trang chủ
+          </Link>
+        </Button>
+        <CardHeader className="space-y-2 pt-11">
           <CardTitle className="text-2xl">Quên mật khẩu</CardTitle>
           <CardDescription>
             Nhập email tài khoản để nhận liên kết đặt lại mật khẩu

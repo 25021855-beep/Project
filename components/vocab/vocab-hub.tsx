@@ -33,6 +33,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_VOCAB_SESSION_WORDS, VOCAB_WORD_TYPE_LABELS } from "@/lib/vocab";
 import {
@@ -102,6 +103,7 @@ export function VocabHub({
   const [newDesc, setNewDesc] = useState("");
   const [creatingDeck, setCreatingDeck] = useState(false);
   const [deletingDeckId, setDeletingDeckId] = useState<string | null>(null);
+  const [pendingDeleteDeck, setPendingDeleteDeck] = useState<DeckSummary | null>(null);
 
   async function launch(
     kind: "FLASHCARD" | "QUIZ" | "MATCH" | "SPEED" | "FILL" | "CHICKEN",
@@ -189,14 +191,13 @@ export function VocabHub({
     }
   }
 
-  async function handleDeleteUserDeck(deck: DeckSummary) {
-    if (
-      !window.confirm(
-        `Bạn đã học thuộc và muốn xóa bộ từ "${deck.title}" (${deck.wordCount} từ)? Hành động này không thể hoàn tác.`
-      )
-    ) {
-      return;
-    }
+  function handleDeleteUserDeck(deck: DeckSummary) {
+    setPendingDeleteDeck(deck);
+  }
+
+  async function confirmDeleteUserDeck() {
+    if (!pendingDeleteDeck) return;
+    const deck = pendingDeleteDeck;
     setDeletingDeckId(deck.id);
     try {
       const res = await fetch(`/api/vocab/decks/${deck.id}`, {
@@ -208,6 +209,7 @@ export function VocabHub({
         return;
       }
       if (deckId === deck.id) setDeckId("");
+      setPendingDeleteDeck(null);
       toast.success(`Đã xóa bộ từ "${deck.title}".`);
       router.refresh();
     } catch {
@@ -758,6 +760,16 @@ export function VocabHub({
           setDeckId(newId);
           router.refresh();
         }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDeleteDeck)}
+        onOpenChange={(next) => !next && setPendingDeleteDeck(null)}
+        title="Xóa bộ từ cá nhân?"
+        description={`Bạn đã học thuộc và muốn xóa bộ từ "${pendingDeleteDeck?.title ?? ""}" (${pendingDeleteDeck?.wordCount ?? 0} từ)? Hành động này không thể hoàn tác.`}
+        confirmLabel="Xóa bộ từ"
+        loading={Boolean(deletingDeckId)}
+        onConfirm={confirmDeleteUserDeck}
       />
     </div>
   );
