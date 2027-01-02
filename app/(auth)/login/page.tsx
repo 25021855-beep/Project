@@ -23,6 +23,7 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(urlError);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,6 +52,7 @@ function LoginForm() {
         return;
       }
 
+      setRedirecting(true);
       toast.success("Đăng nhập thành công!");
       const safeNext =
         nextPath.startsWith("/") && !nextPath.startsWith("//")
@@ -58,6 +60,7 @@ function LoginForm() {
           : "/dashboard";
       router.push(safeNext);
     } catch {
+      setRedirecting(false);
       setError("Có lỗi xảy ra khi đăng nhập. Vui lòng thử lại.");
     } finally {
       setLoading(false);
@@ -65,7 +68,11 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-lg animate-pop-in">
+    <Card
+      className={`w-full max-w-md shadow-lg animate-pop-in transition-all duration-300 ${
+        redirecting ? "scale-[0.98] opacity-80" : ""
+      }`}
+    >
       <CardHeader className="text-center space-y-2">
         <Link
           href="/"
@@ -117,9 +124,9 @@ function LoginForm() {
               required
             />
           </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading && <Loader2 className="size-4 animate-spin" />}
-            Đăng nhập
+          <Button type="submit" className="w-full" disabled={loading || redirecting}>
+            {(loading || redirecting) && <Loader2 className="size-4 animate-spin" />}
+            {redirecting ? "Đang mở không gian học tập..." : "Đăng nhập"}
           </Button>
         </form>
       </CardContent>

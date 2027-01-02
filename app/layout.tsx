@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
+import { RouteProgressBar } from "@/components/layout/route-progress-bar";
 import { getSiteUrl } from "@/lib/utils";
 import "./globals.css";
 
@@ -39,6 +41,9 @@ export default function RootLayout({
   return (
     <html lang="vi" className={`${beVietnamPro.variable} scroll-smooth`}>
       <body className="min-h-screen bg-background font-sans text-foreground">
+        <Suspense fallback={null}>
+          <RouteProgressBar />
+        </Suspense>
         {children}
         <Toaster position="top-right" richColors closeButton />
         <Analytics />

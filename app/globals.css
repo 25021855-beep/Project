@@ -166,7 +166,18 @@
 @keyframes page-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translate3d(0, 18px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes section-cascade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
   }
   to {
     opacity: 1;
@@ -195,8 +206,18 @@
 }
 
 .animate-page-enter {
-  animation: page-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: page-enter 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+.page-stagger > * > * {
+  animation: section-cascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.page-stagger > * > *:nth-child(1) { animation-delay: 20ms; }
+.page-stagger > * > *:nth-child(2) { animation-delay: 75ms; }
+.page-stagger > * > *:nth-child(3) { animation-delay: 130ms; }
+.page-stagger > * > *:nth-child(4) { animation-delay: 185ms; }
+.page-stagger > * > *:nth-child(5) { animation-delay: 240ms; }
+.page-stagger > * > *:nth-child(n + 6) { animation-delay: 280ms; }
 
 .animate-pop-in {
   animation: pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -282,6 +303,7 @@
   .animate-panel-enter,
   .animate-bar-grow,
   .animate-page-enter,
+  .page-stagger > * > *,
   .animate-pop-in,
   .skeleton-shimmer {
     animation: none !important;

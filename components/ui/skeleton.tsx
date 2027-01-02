@@ -11,7 +11,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function PageLoadingSkeleton({ cards = 4 }: { cards?: number }) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
+    <div className="animate-page-enter mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
       <div className="flex items-center justify-between gap-4">
         <div className="space-y-2">
           <Skeleton className="h-7 w-56" />
