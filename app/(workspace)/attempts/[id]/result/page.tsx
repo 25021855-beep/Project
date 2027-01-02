@@ -14,6 +14,7 @@ import { formatDateTimeVN, formatDurationSpent } from "@/lib/utils";
 import { ResultReview } from "@/components/study/result-review";
 import { RetryWrongButton } from "@/components/exams/retry-wrong-button";
 import { StartExamButton } from "@/components/exams/start-exam-button";
+import { PrintButton } from "@/components/layout/print-button";
 
 export const dynamic = "force-dynamic";
 
@@ -135,7 +136,8 @@ export default async function AttemptResultPage({
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <PrintButton label="In kết quả" />
             {wrongCount > 0 && (
               <RetryWrongButton
                 attemptId={attempt.id}

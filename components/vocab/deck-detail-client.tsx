@@ -10,9 +10,11 @@ import {
   Brain,
   Check,
   Clock,
+  Download,
   Loader2,
   Pencil,
   Plus,
+  Printer,
   Search,
   Star,
   Trash2,
@@ -331,7 +333,7 @@ export function DeckDetailClient({
           )}
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 print:hidden">
           <Button
             onClick={() => setMode("FLASHCARD")}
             disabled={filtered.length === 0}
@@ -346,6 +348,22 @@ export function DeckDetailClient({
           >
             <Brain className="size-4" />
             Kiểm tra
+          </Button>
+          <Button variant="outline" asChild>
+            <a href={`/api/vocab/decks/${deck.id}/export?format=xlsx`}>
+              <Download className="size-4" />
+              Excel
+            </a>
+          </Button>
+          <Button variant="outline" asChild>
+            <a href={`/api/vocab/decks/${deck.id}/export?format=csv`}>
+              <Download className="size-4" />
+              CSV
+            </a>
+          </Button>
+          <Button variant="outline" onClick={() => window.print()}>
+            <Printer className="size-4" />
+            In
           </Button>
           {canEdit && (
             <>
@@ -363,7 +381,7 @@ export function DeckDetailClient({
       </div>
 
       {/* Bộ lọc & tìm kiếm */}
-      <Card className="py-4">
+      <Card className="py-4 print:hidden">
         <CardContent className="px-5 flex flex-wrap items-center gap-3">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

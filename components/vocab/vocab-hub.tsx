@@ -404,6 +404,7 @@ export function VocabHub({
                 <option value="MCQ_VI_EN">Trắc nghiệm (Việt → Anh)</option>
                 <option value="TRUE_FALSE">Đúng / Sai</option>
                 <option value="WRITING">Tự luận gõ từ</option>
+                <option value="DICTATION">Nghe &amp; gõ chính tả (Dictation)</option>
               </NativeSelect>
             </div>
 

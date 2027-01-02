@@ -126,20 +126,10 @@ export async function POST(
       )`
     );
 
-    await prisma.$transaction(async (tx) => {
-      if (valueTuples.length > 0) {
-        await tx.$executeRaw(Prisma.sql`
-          INSERT INTO "attempt_answers" ("id", "attempt_id", "question_id", "selected_option", "is_flagged", "is_correct", "answered_at")
-          VALUES ${Prisma.join(valueTuples)}
-          ON CONFLICT ("attempt_id", "question_id") DO UPDATE SET
-            "selected_option" = EXCLUDED."selected_option",
-            "is_flagged" = EXCLUDED."is_flagged",
-            "is_correct" = EXCLUDED."is_correct"
-        `);
-      }
-
-      await tx.attempt.update({
-        where: { id: attempt.id },
+    const alreadySubmitted = await prisma.$transaction(async (tx) => {
+      // Khóa trạng thái nguyên tử để tránh nộp trùng khi đồng hồ 00:00 và người dùng bấm cùng lúc
+      const locked = await tx.attempt.updateMany({
+        where: { id: attempt.id, status: "IN_PROGRESS" },
         data: {
           status: "SUBMITTED",
           submittedAt: now,
@@ -154,9 +144,31 @@ export async function POST(
           readingScore: scores.readingScore,
           estimatedTotalScore: scores.estimatedTotalScore,
         },
-        select: { id: true },
       });
+      if (locked.count === 0) {
+        return true;
+      }
+
+      if (valueTuples.length > 0) {
+        await tx.$executeRaw(Prisma.sql`
+          INSERT INTO "attempt_answers" ("id", "attempt_id", "question_id", "selected_option", "is_flagged", "is_correct", "answered_at")
+          VALUES ${Prisma.join(valueTuples)}
+          ON CONFLICT ("attempt_id", "question_id") DO UPDATE SET
+            "selected_option" = EXCLUDED."selected_option",
+            "is_flagged" = EXCLUDED."is_flagged",
+            "is_correct" = EXCLUDED."is_correct"
+        `);
+      }
+      return false;
     });
+
+    if (alreadySubmitted) {
+      return NextResponse.json({
+        ok: true,
+        alreadySubmitted: true,
+        attemptId: attempt.id,
+      });
+    }
 
     return NextResponse.json({
       ok: true,

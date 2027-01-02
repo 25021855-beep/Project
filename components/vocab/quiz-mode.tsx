@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, RotateCcw, Volume2, XCircle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, CheckCircle2, Headphones, RotateCcw, Star, Volume2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -12,11 +12,17 @@ import { normalizeAnswer, VOCAB_WORD_TYPE_LABELS } from "@/lib/vocab";
 import { speakEnglish, type VocabWordClient } from "@/components/vocab/flashcard-mode";
 import { cn } from "@/lib/utils";
 
-export type QuizQuestionType = "MCQ_EN_VI" | "MCQ_VI_EN" | "TRUE_FALSE" | "WRITING" | "MIXED";
+export type QuizQuestionType =
+  | "MCQ_EN_VI"
+  | "MCQ_VI_EN"
+  | "TRUE_FALSE"
+  | "WRITING"
+  | "DICTATION"
+  | "MIXED";
 
 type GeneratedQuizItem = {
   word: VocabWordClient;
-  kind: "MCQ_EN_VI" | "MCQ_VI_EN" | "TRUE_FALSE" | "WRITING";
+  kind: "MCQ_EN_VI" | "MCQ_VI_EN" | "TRUE_FALSE" | "WRITING" | "DICTATION";
   prompt: string;
   options: string[];
   correctAnswer: string;
@@ -38,11 +44,12 @@ function buildQuizItems(words: VocabWordClient[], mode: QuizQuestionType): Gener
   const allTerms = words.map((w) => w.term);
 
   return words.map((w, idx) => {
-    const kindPool: Array<"MCQ_EN_VI" | "MCQ_VI_EN" | "TRUE_FALSE" | "WRITING"> = [
+    const kindPool: Array<"MCQ_EN_VI" | "MCQ_VI_EN" | "TRUE_FALSE" | "WRITING" | "DICTATION"> = [
       "MCQ_EN_VI",
       "MCQ_VI_EN",
       "TRUE_FALSE",
       "WRITING",
+      "DICTATION",
     ];
     const kind = mode === "MIXED" ? kindPool[idx % kindPool.length] : mode;
 
@@ -91,6 +98,16 @@ function buildQuizItems(words: VocabWordClient[], mode: QuizQuestionType): Gener
       };
     }
 
+    if (kind === "DICTATION") {
+      return {
+        word: w,
+        kind: "DICTATION",
+        prompt: "Nghe phát âm và gõ lại từ tiếng Anh",
+        options: [],
+        correctAnswer: w.term,
+      };
+    }
+
     return {
       word: w,
       kind: "WRITING",
@@ -128,12 +145,46 @@ export function QuizMode({
     userAnswer: string;
   } | null>(null);
   const [finished, setFinished] = useState(false);
+  const [starredMap, setStarredMap] = useState<Record<string, boolean>>(() => {
+    const m: Record<string, boolean> = {};
+    for (const w of words) {
+      if (w.isStarred) m[w.id] = true;
+    }
+    return m;
+  });
 
   const current = items[index];
   const scoreCount = useMemo(
     () => results.filter((r) => r.isCorrect).length,
     [results]
   );
+
+  // Tự động phát âm khi vào câu Nghe & gõ chính tả (Dictation)
+  useEffect(() => {
+    if (!finished && current?.kind === "DICTATION" && !lastFeedback) {
+      const t = setTimeout(() => speakEnglish(current.word.term), 250);
+      return () => clearTimeout(t);
+    }
+  }, [current, finished, lastFeedback]);
+
+  async function toggleCurrentStar() {
+    if (!current) return;
+    const id = current.word.id;
+    const next = !starredMap[id];
+    setStarredMap((prev) => ({ ...prev, [id]: next }));
+    try {
+      const res = await fetch(`/api/vocab/words/${id}/star`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isStarred: next }),
+      });
+      if (!res.ok) throw new Error();
+      onProgressSynced?.();
+    } catch {
+      setStarredMap((prev) => ({ ...prev, [id]: !next }));
+      toast.error("Không thể cập nhật dấu sao.");
+    }
+  }
 
   async function syncAllProgress(finalResults: typeof results) {
     try {
@@ -158,7 +209,7 @@ export function QuizMode({
   function submitAnswer(answer: string) {
     if (!current || lastFeedback) return;
     const isCorrect =
-      current.kind === "WRITING"
+      current.kind === "WRITING" || current.kind === "DICTATION"
         ? normalizeAnswer(answer) === normalizeAnswer(current.correctAnswer)
         : answer === current.correctAnswer;
 
@@ -292,7 +343,9 @@ export function QuizMode({
                 ? "Trắc nghiệm (Việt → Anh)"
                 : current.kind === "TRUE_FALSE"
                   ? "Đúng / Sai"
-                  : "Tự luận gõ từ"}
+                  : current.kind === "DICTATION"
+                    ? "Nghe & gõ chính tả (Dictation)"
+                    : "Tự luận gõ từ"}
           </span>
         </div>
         <Progress value={Math.round(((index + 1) / items.length) * 100)} />
@@ -304,28 +357,65 @@ export function QuizMode({
             <Badge variant="secondary">
               {VOCAB_WORD_TYPE_LABELS[current.word.wordType]}
             </Badge>
-            {(current.kind === "MCQ_EN_VI" || current.kind === "TRUE_FALSE") && (
+            <div className="flex items-center gap-1">
+              {(current.kind === "MCQ_EN_VI" ||
+                current.kind === "TRUE_FALSE" ||
+                current.kind === "DICTATION" ||
+                Boolean(lastFeedback)) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => speakEnglish(current.word.term)}
+                >
+                  <Volume2 className="size-4" />
+                  Phát âm
+                </Button>
+              )}
               <Button
                 variant="ghost"
-                size="sm"
-                onClick={() => speakEnglish(current.word.term)}
+                size="icon"
+                className="size-8"
+                onClick={toggleCurrentStar}
+                title="Gắn sao từ khó"
               >
-                <Volume2 className="size-4" />
-                Phát âm
+                <Star
+                  className={cn(
+                    "size-4",
+                    starredMap[current.word.id] && "fill-amber-400 text-amber-500"
+                  )}
+                />
               </Button>
-            )}
+            </div>
           </div>
 
           <div className="space-y-2 text-center py-2">
-            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              {current.prompt}
-            </div>
+            {current.kind === "DICTATION" ? (
+              <div className="space-y-3 py-2">
+                <Button
+                  type="button"
+                  size="lg"
+                  variant="secondary"
+                  onClick={() => speakEnglish(current.word.term)}
+                  className="gap-2"
+                >
+                  <Headphones className="size-5 text-primary" />
+                  Nghe lại từ vựng
+                </Button>
+                <div className="text-sm text-muted-foreground">
+                  Nghĩa gợi ý: <strong className="text-foreground">{current.word.meaningVi}</strong>
+                </div>
+              </div>
+            ) : (
+              <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                {current.prompt}
+              </div>
+            )}
             {current.kind === "TRUE_FALSE" && (
               <div className="text-lg text-primary font-semibold border-t pt-3 mt-3">
                 Nghĩa: &ldquo;{current.tfShownMeaning}&rdquo;
               </div>
             )}
-            {current.kind === "WRITING" && showHint && (
+            {(current.kind === "WRITING" || current.kind === "DICTATION") && showHint && (
               <div className="text-xs font-mono text-amber-800 bg-amber-50 border border-amber-200 rounded-md inline-block px-2.5 py-1">
                 Gợi ý: {current.word.term.slice(0, Math.min(2, current.word.term.length))}
                 {"_".repeat(Math.max(1, current.word.term.length - 2))} ({current.word.term.length} ký tự)
@@ -333,7 +423,7 @@ export function QuizMode({
             )}
           </div>
 
-          {current.kind === "WRITING" ? (
+          {current.kind === "WRITING" || current.kind === "DICTATION" ? (
             <form
               onSubmit={(e) => {
                 e.preventDefault();

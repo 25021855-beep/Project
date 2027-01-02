@@ -29,7 +29,7 @@ export default async function VocabDeckDetailPage({
   const words = await prisma.vocabWord.findMany({
     where: { deckId: deck.id },
     orderBy: { createdAt: "desc" },
-    take: 1000,
+    take: 2500,
     include: {
       progress: {
         where: { userId: profile.id },

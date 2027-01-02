@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, Heart, RotateCcw, Timer, Trophy, Zap } from "lucide-react";
+import { ArrowLeft, Heart, RotateCcw, Star, Timer, Trophy, Volume2, Zap } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import type { VocabWordClient } from "@/components/vocab/flashcard-mode";
+import { speakEnglish, type VocabWordClient } from "@/components/vocab/flashcard-mode";
 import { cn } from "@/lib/utils";
 
 function shuffle<T>(arr: T[]): T[] {
@@ -39,19 +40,21 @@ export function MatchGameMode({
   onExit: () => void;
   onProgressSynced?: () => void;
 }) {
+  const [activeWords, setActiveWords] = useState<VocabWordClient[]>(words);
   const rounds = useMemo(() => {
     const list: VocabWordClient[][] = [];
-    for (let i = 0; i < words.length; i += MATCH_ROUND_SIZE) {
-      list.push(words.slice(i, i + MATCH_ROUND_SIZE));
+    for (let i = 0; i < activeWords.length; i += MATCH_ROUND_SIZE) {
+      list.push(activeWords.slice(i, i + MATCH_ROUND_SIZE));
     }
     return list;
-  }, [words]);
+  }, [activeWords]);
 
   const [roundIdx, setRoundIdx] = useState(0);
   const [tiles, setTiles] = useState<MatchTile[]>(() => buildRoundTiles(rounds[0] ?? []));
   const [selected, setSelected] = useState<MatchTile | null>(null);
   const [matchedIds, setMatchedIds] = useState<string[]>([]);
   const [wrongPair, setWrongPair] = useState<string[]>([]);
+  const [wrongCountByWord, setWrongCountByWord] = useState<Record<string, number>>({});
   const [mistakes, setMistakes] = useState(0);
   const [seconds, setSeconds] = useState(0);
   const [finished, setFinished] = useState(false);
@@ -102,10 +105,17 @@ export function MatchGameMode({
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              updates: words.map((w) => ({
-                wordId: w.id,
-                correctDelta: 1,
-              })),
+              updates: activeWords.map((w) => {
+                const wrongDelta = wrongCountByWord[w.id] ?? 0;
+                const quality = wrongDelta >= 2 ? 1 : wrongDelta === 1 ? 3 : 4;
+                return {
+                  wordId: w.id,
+                  mastered: wrongDelta === 0,
+                  correctDelta: 1,
+                  wrongDelta,
+                  quality,
+                };
+              }),
             }),
           })
             .then(() => onProgressSynced?.())
@@ -114,24 +124,39 @@ export function MatchGameMode({
       }
     } else {
       setMistakes((m) => m + 1);
+      setWrongCountByWord((prev) => ({
+        ...prev,
+        [selected.wordId]: (prev[selected.wordId] ?? 0) + 1,
+        ...(tile.wordId !== selected.wordId
+          ? { [tile.wordId]: (prev[tile.wordId] ?? 0) + 1 }
+          : {}),
+      }));
       setWrongPair([selected.tileId, tile.tileId]);
       setSelected(null);
       setTimeout(() => setWrongPair([]), 450);
     }
   }
 
-  function handleRestart() {
+  function handleRestart(overrideWords?: VocabWordClient[]) {
+    const nextList = overrideWords ?? activeWords;
+    const nextRounds: VocabWordClient[][] = [];
+    for (let i = 0; i < nextList.length; i += MATCH_ROUND_SIZE) {
+      nextRounds.push(nextList.slice(i, i + MATCH_ROUND_SIZE));
+    }
+    setActiveWords(nextList);
     setRoundIdx(0);
-    setTiles(buildRoundTiles(rounds[0] ?? []));
+    setTiles(buildRoundTiles(nextRounds[0] ?? []));
     setMatchedIds([]);
     setSelected(null);
     setWrongPair([]);
+    setWrongCountByWord({});
     setMistakes(0);
     setSeconds(0);
     setFinished(false);
   }
 
   const finalScoreTime = seconds + mistakes * 2;
+  const mistakenWords = activeWords.filter((w) => (wrongCountByWord[w.id] ?? 0) > 0);
 
   if (finished) {
     return (
@@ -143,14 +168,20 @@ export function MatchGameMode({
         <CardContent className="space-y-4">
           <div className="text-3xl font-bold text-primary">{finalScoreTime}s</div>
           <p className="text-sm text-muted-foreground">
-            Hoàn tất <strong>{words.length}</strong> cặp từ qua {rounds.length} vòng · Thời gian thực: {seconds}s · Ghép sai: {mistakes} lần (+{mistakes * 2}s phạt).
+            Hoàn tất <strong>{activeWords.length}</strong> cặp từ qua {rounds.length} vòng · Thời gian thực: {seconds}s · Ghép sai: {mistakes} lần (+{mistakes * 2}s phạt).
           </p>
-          <div className="flex justify-center gap-2 pt-2">
-            <Button onClick={handleRestart}>
+          <div className="flex flex-wrap justify-center gap-2 pt-2">
+            {mistakenWords.length >= 2 && (
+              <Button onClick={() => handleRestart(mistakenWords)}>
+                <RotateCcw className="size-4" />
+                Chơi lại {mistakenWords.length} từ nhầm
+              </Button>
+            )}
+            <Button variant={mistakenWords.length >= 2 ? "outline" : "default"} onClick={() => handleRestart()}>
               <RotateCcw className="size-4" />
-              Chơi lại
+              Chơi lại toàn bộ
             </Button>
-            <Button variant="outline" onClick={onExit}>
+            <Button variant="ghost" onClick={onExit}>
               Quay lại
             </Button>
           </div>
@@ -225,6 +256,14 @@ export function SpeedQuizGameMode({
   onExit: () => void;
   onProgressSynced?: () => void;
 }) {
+  const [starredMap, setStarredMap] = useState<Record<string, boolean>>(() => {
+    const m: Record<string, boolean> = {};
+    for (const w of words) {
+      if (w.isStarred) m[w.id] = true;
+    }
+    return m;
+  });
+
   const questions = useMemo(() => {
     const meanings = words.map((w) => w.meaningVi);
     return words.map((w) => {
@@ -398,11 +437,49 @@ export function SpeedQuizGameMode({
 
       <Card className="py-6">
         <CardContent className="space-y-5">
-          <div className="text-center space-y-1">
-            <div className="text-xs text-muted-foreground">
-              Câu {index + 1}/{questions.length} · Còn <strong>{timeLeft}s</strong>
+          <div className="text-center space-y-2">
+            <div className="flex items-center justify-center gap-2">
+              <span className="text-xs text-muted-foreground">
+                Câu {index + 1}/{questions.length} · Còn <strong>{timeLeft}s</strong>
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                onClick={() => speakEnglish(current.word.term)}
+                title="Nghe phát âm"
+              >
+                <Volume2 className="size-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-7"
+                onClick={async () => {
+                  const id = current.word.id;
+                  const next = !starredMap[id];
+                  setStarredMap((prev) => ({ ...prev, [id]: next }));
+                  try {
+                    const res = await fetch(`/api/vocab/words/${id}/star`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ isStarred: next }),
+                    });
+                    if (!res.ok) throw new Error();
+                    toast.success(next ? "Đã gắn sao từ này." : "Đã bỏ sao.");
+                  } catch {
+                    setStarredMap((prev) => ({ ...prev, [id]: !next }));
+                    toast.error("Không thể cập nhật dấu sao.");
+                  }
+                }}
+                title="Gắn sao từ khó"
+              >
+                <Star className={cn("size-4", starredMap[current.word.id] && "fill-amber-400 text-amber-500")} />
+              </Button>
             </div>
-            <div className="text-3xl font-bold text-slate-900 py-2">
+            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100 py-2">
               {current.word.term}
             </div>
           </div>

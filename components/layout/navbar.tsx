@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 
 type NavbarProps = {
@@ -98,7 +99,8 @@ export function Navbar({ user }: NavbarProps) {
           </nav>
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2.5">
+          <ThemeToggle />
           {user ? (
             <>
               <Link
@@ -138,14 +140,17 @@ export function Navbar({ user }: NavbarProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          className="md:hidden rounded-md p-2 text-muted-foreground hover:bg-muted"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Mở menu"
-        >
-          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+        <div className="flex md:hidden items-center gap-1">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="rounded-md p-2 text-muted-foreground hover:bg-muted"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Mở menu"
+          >
+            {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
       </div>
 
       {mobileOpen && (
