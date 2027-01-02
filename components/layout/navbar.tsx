@@ -117,12 +117,12 @@ export function Navbar({ user }: NavbarProps) {
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-input bg-background/70 px-3 text-sm font-medium text-muted-foreground shadow-xs transition-all duration-200 hover:bg-card hover:text-foreground hover:border-primary/30 cursor-pointer"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-input bg-muted/35 px-3 xl:w-48 2xl:w-60 xl:px-4 text-sm font-normal text-muted-foreground/75 shadow-xs transition-all duration-200 hover:bg-card hover:text-foreground hover:border-primary/30 cursor-pointer"
                 title="Tìm nhanh"
                 aria-label="Tìm nhanh"
               >
-                <Search className="size-4 shrink-0" />
-                <span className="hidden xl:inline">Tìm nhanh</span>
+                <Search className="size-4 shrink-0 text-muted-foreground/65" />
+                <span className="hidden xl:inline tracking-normal">Tìm nhanh</span>
               </button>
 
               <Link
