@@ -65,7 +65,7 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-sm">
+    <Card className="w-full max-w-md shadow-lg animate-pop-in">
       <CardHeader className="text-center space-y-2">
         <Link
           href="/"

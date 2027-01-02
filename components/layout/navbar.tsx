@@ -11,13 +11,22 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Search,
   ShieldCheck,
   UserCircle2,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { CommandPalette } from "@/components/ui/command-palette";
 import { cn } from "@/lib/utils";
 
 type NavbarProps = {
@@ -33,6 +42,7 @@ export function Navbar({ user }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const navLinks = user
@@ -61,14 +71,14 @@ export function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-card/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b bg-card/90 backdrop-blur-md shadow-[0_1px_0_0_rgba(15,23,42,0.04)] transition-shadow">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link
             href={user ? "/dashboard" : "/"}
-            className="flex items-center gap-2.5 font-bold text-lg tracking-tight text-primary"
+            className="group flex items-center gap-2.5 font-bold text-lg tracking-tight text-primary"
           >
-            <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
+            <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3">
               <BookOpen className="size-5" />
             </span>
             <span>TOEIC Master VN</span>
@@ -84,10 +94,10 @@ export function Navbar({ user }: NavbarProps) {
                   key={link.href}
                   href={link.href}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                    "relative flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
                     active
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      ? "bg-primary/10 text-primary shadow-[inset_0_0_0_1px_oklch(0.41_0.16_264_/_0.14)]"
+                      : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                   )}
                 >
                   <Icon className="size-4" />
@@ -98,12 +108,25 @@ export function Navbar({ user }: NavbarProps) {
           </nav>
         </div>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-2.5">
           {user ? (
             <>
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                className="inline-flex h-9 items-center gap-2 rounded-lg border border-input bg-background/70 px-3 text-xs text-muted-foreground shadow-xs transition-all duration-200 hover:bg-card hover:text-foreground hover:border-primary/30 cursor-pointer"
+                title="Tìm nhanh (Ctrl+K)"
+              >
+                <Search className="size-3.5" />
+                <span className="hidden lg:inline">Tìm nhanh</span>
+                <kbd className="rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium">
+                  Ctrl K
+                </kbd>
+              </button>
+
               <Link
                 href="/profile"
-                className="flex flex-col items-end leading-tight rounded-md px-2 py-1 hover:bg-muted transition-colors"
+                className="flex flex-col items-end leading-tight rounded-lg px-2.5 py-1.5 hover:bg-muted/80 transition-colors"
                 title="Quản lý hồ sơ cá nhân"
               >
                 <span className="text-sm font-medium">{user.fullName}</span>
@@ -138,77 +161,104 @@ export function Navbar({ user }: NavbarProps) {
           )}
         </div>
 
-        <button
-          type="button"
-          className="md:hidden rounded-md p-2 text-muted-foreground hover:bg-muted"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Mở menu"
-        >
-          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+        <div className="flex md:hidden items-center gap-1">
+          {user && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setCmdOpen(true)}
+              aria-label="Tìm nhanh"
+            >
+              <Search className="size-4" />
+            </Button>
+          )}
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Mở menu">
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right">
+              <SheetHeader>
+                <SheetTitle className="flex items-center gap-2 text-primary">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <BookOpen className="size-4" />
+                  </span>
+                  TOEIC Master VN
+                </SheetTitle>
+              </SheetHeader>
+              <Separator />
+              <div className="flex flex-col gap-1">
+                {navLinks.map((link) => {
+                  const Icon = link.icon;
+                  const active =
+                    pathname === link.href || pathname.startsWith(`${link.href}/`);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      <Icon className="size-4" />
+                      {link.label}
+                    </Link>
+                  );
+                })}
+              </div>
+              <div className="mt-auto space-y-2 pt-4 border-t">
+                {user ? (
+                  <>
+                    <Link
+                      href="/profile"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <UserCircle2 className="size-4" />
+                      <span className="truncate">{user.fullName}</span>
+                    </Link>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={handleLogout}
+                      disabled={loggingOut}
+                      className="w-full justify-start"
+                    >
+                      <LogOut className="size-4" />
+                      Đăng xuất
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/login" onClick={() => setMobileOpen(false)}>
+                        Đăng nhập
+                      </Link>
+                    </Button>
+                    <Button size="sm" className="w-full" asChild>
+                      <Link href="/register" onClick={() => setMobileOpen(false)}>
+                        Đăng ký miễn phí
+                      </Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
 
-      {mobileOpen && (
-        <div className="md:hidden border-t bg-card px-4 py-3 space-y-2">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const active =
-              pathname === link.href || pathname.startsWith(`${link.href}/`);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium",
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted"
-                )}
-              >
-                <Icon className="size-4" />
-                {link.label}
-              </Link>
-            );
-          })}
-          <div className="border-t pt-2 mt-2 flex flex-col gap-2">
-            {user ? (
-              <>
-                <Link
-                  href="/profile"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted"
-                >
-                  <UserCircle2 className="size-4" />
-                  Hồ sơ cá nhân ({user.fullName})
-                </Link>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleLogout}
-                  disabled={loggingOut}
-                  className="justify-start"
-                >
-                  <LogOut className="size-4" />
-                  Đăng xuất
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="outline" size="sm" asChild>
-                  <Link href="/login" onClick={() => setMobileOpen(false)}>
-                    Đăng nhập
-                  </Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link href="/register" onClick={() => setMobileOpen(false)}>
-                    Đăng ký miễn phí
-                  </Link>
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
+      {user && (
+        <CommandPalette
+          open={cmdOpen}
+          onOpenChange={setCmdOpen}
+          isAdmin={user.role === "ADMIN"}
+        />
       )}
     </header>
   );

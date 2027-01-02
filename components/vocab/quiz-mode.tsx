@@ -351,7 +351,7 @@ export function QuizMode({
         <Progress value={Math.round(((index + 1) / items.length) * 100)} />
       </div>
 
-      <Card className="py-6">
+      <Card key={index} className="py-6 animate-panel-enter shadow-sm">
         <CardContent className="space-y-5">
           <div className="flex items-center justify-between gap-2">
             <Badge variant="secondary">
@@ -491,7 +491,7 @@ export function QuizMode({
           {lastFeedback && (
             <div
               className={cn(
-                "rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3",
+                "animate-pop-in rounded-xl border p-4 flex flex-wrap items-center justify-between gap-3",
                 lastFeedback.isCorrect
                   ? "border-emerald-300 bg-emerald-50 text-emerald-900"
                   : "border-rose-300 bg-rose-50 text-rose-900"

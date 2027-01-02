@@ -68,7 +68,7 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
-      <Card className="w-full max-w-md shadow-sm">
+      <Card className="w-full max-w-md shadow-lg animate-pop-in">
         <CardHeader className="text-center space-y-2">
           <Link
             href="/"

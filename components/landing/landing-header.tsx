@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpen, Menu, X } from "lucide-react";
+import { ArrowRight, BookOpen, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type LandingHeaderProps = {
@@ -82,8 +90,8 @@ export function LandingHeader({ isAuthenticated, userName }: LandingHeaderProps)
       className={cn(
         "sticky top-0 z-40 transition-all duration-300",
         scrolled
-          ? "border-b bg-card/95 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85"
-          : "border-b border-transparent bg-card/75 backdrop-blur supports-[backdrop-filter]:bg-card/65"
+          ? "border-b bg-card/95 shadow-sm backdrop-blur-md"
+          : "border-b border-transparent bg-card/75 backdrop-blur-md"
       )}
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -105,7 +113,7 @@ export function LandingHeader({ isAuthenticated, userName }: LandingHeaderProps)
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative rounded-md px-3 py-2 text-sm font-medium transition-all duration-200",
+                  "relative rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
                   active
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -153,15 +161,69 @@ export function LandingHeader({ isAuthenticated, userName }: LandingHeaderProps)
           )}
         </div>
 
-        <button
-          type="button"
-          className="md:hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Mở menu điều hướng"
-          aria-expanded={mobileOpen}
-        >
-          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
+        <div className="md:hidden">
+          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Mở menu điều hướng">
+                <Menu className="size-5" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right">
+              <SheetHeader>
+                <SheetTitle className="flex items-center gap-2 text-primary">
+                  <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                    <BookOpen className="size-4" />
+                  </span>
+                  TOEIC Master VN
+                </SheetTitle>
+              </SheetHeader>
+              <Separator />
+              <div className="flex flex-col gap-1">
+                {NAV_ITEMS.map((item) => {
+                  const active = activeId === item.id;
+                  return (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={cn(
+                        "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                        active
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      )}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })}
+              </div>
+              <div className="mt-auto border-t pt-4 flex flex-col gap-2">
+                {isAuthenticated ? (
+                  <Button size="sm" className="w-full" asChild>
+                    <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+                      Vào giao diện học tập
+                      <ArrowRight className="size-4" />
+                    </Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="outline" size="sm" className="w-full" asChild>
+                      <Link href="/login" onClick={() => setMobileOpen(false)}>
+                        Đăng nhập
+                      </Link>
+                    </Button>
+                    <Button size="sm" className="w-full" asChild>
+                      <Link href="/register" onClick={() => setMobileOpen(false)}>
+                        Đăng ký miễn phí
+                      </Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
 
       {/* Scroll progress indicator */}
@@ -174,52 +236,6 @@ export function LandingHeader({ isAuthenticated, userName }: LandingHeaderProps)
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
-
-      {mobileOpen && (
-        <div className="animate-panel-enter md:hidden border-t bg-card px-4 py-3 space-y-1.5 shadow-md">
-          {NAV_ITEMS.map((item) => {
-            const active = activeId === item.id;
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "block rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-primary/10 text-primary"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                )}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-          <div className="border-t pt-3 mt-2 flex flex-col gap-2">
-            {isAuthenticated ? (
-              <Button size="sm" asChild>
-                <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
-                  Vào giao diện học tập
-                  <ArrowRight className="size-4" />
-                </Link>
-              </Button>
-            ) : (
-              <>
-                <Button variant="outline" size="sm" asChild>
-                  <Link href="/login" onClick={() => setMobileOpen(false)}>
-                    Đăng nhập
-                  </Link>
-                </Button>
-                <Button size="sm" asChild>
-                  <Link href="/register" onClick={() => setMobileOpen(false)}>
-                    Đăng ký miễn phí
-                  </Link>
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
     </header>
   );
 }

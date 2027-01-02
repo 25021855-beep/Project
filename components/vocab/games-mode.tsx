@@ -223,16 +223,16 @@ export function MatchGameMode({
               disabled={isMatched}
               onClick={() => handleTileClick(tile)}
               className={cn(
-                "min-h-[92px] rounded-xl border-2 p-3 text-center text-sm font-medium transition-all cursor-pointer flex items-center justify-center",
+                "min-h-[92px] rounded-xl border-2 p-3 text-center text-sm font-medium transition-all duration-200 active:scale-[0.96] cursor-pointer flex items-center justify-center shadow-xs",
                 isMatched
                   ? "opacity-20 scale-95 border-emerald-300 bg-emerald-50 pointer-events-none"
                   : isWrong
                     ? "border-rose-500 bg-rose-50 text-rose-800 animate-pulse"
                     : isSelected
-                      ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/30"
+                      ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/30 scale-[1.02]"
                       : tile.side === "EN"
-                        ? "bg-card border-border hover:border-primary/50"
-                        : "bg-indigo-50/40 border-indigo-100 hover:border-primary/50"
+                        ? "bg-card border-border hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md"
+                        : "bg-indigo-50/40 border-indigo-100 hover:border-primary/50 hover:-translate-y-0.5 hover:shadow-md"
               )}
             >
               <span className="leading-snug break-words">{tile.text}</span>
@@ -435,7 +435,7 @@ export function SpeedQuizGameMode({
 
       <Progress value={(timeLeft / 8) * 100} />
 
-      <Card className="py-6">
+      <Card key={index} className="py-6 animate-panel-enter shadow-sm">
         <CardContent className="space-y-5">
           <div className="text-center space-y-2">
             <div className="flex items-center justify-center gap-2">

@@ -205,35 +205,32 @@ export function FlashcardMode({
         <Progress value={pct} />
       </div>
 
-      {/* Thẻ lật Flashcard kiểu Quizlet */}
-      <button
-        type="button"
-        onClick={() => setFlipped((f) => !f)}
-        className={cn(
-          "w-full min-h-[300px] sm:min-h-[340px] rounded-2xl border-2 p-6 sm:p-10 shadow-sm transition-all cursor-pointer flex flex-col items-center justify-center text-center gap-4 select-none",
-          flipped
-            ? "border-primary/40 bg-indigo-50/70"
-            : "border-border bg-card hover:border-primary/40"
-        )}
-      >
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          <Badge variant={flipped ? "default" : "secondary"}>
-            {flipped ? "Nghĩa tiếng Việt" : "Tiếng Anh"}
-          </Badge>
-          <Badge variant="outline">
-            {VOCAB_WORD_TYPE_LABELS[current.wordType]} ({VOCAB_WORD_TYPE_SHORT[current.wordType]})
-          </Badge>
-          {current.mastered && <Badge variant="success">Đã thuộc</Badge>}
-          {current.intervalDays && current.intervalDays > 0 ? (
-            <Badge variant="outline" className="text-[11px] gap-1">
-              <Clock className="size-3" />
-              SRS: {current.intervalDays}d
-            </Badge>
-          ) : null}
-        </div>
-
-        {!flipped ? (
-          <>
+      {/* Thẻ lật Flashcard 3D kiểu Quizlet */}
+      <div key={current.id} className="flip-scene animate-panel-enter">
+        <button
+          type="button"
+          onClick={() => setFlipped((f) => !f)}
+          aria-label="Lật thẻ flashcard 3D"
+          className={cn(
+            "flip-card relative w-full h-[320px] sm:h-[360px] cursor-pointer text-center select-none",
+            flipped && "is-flipped"
+          )}
+        >
+          {/* Mặt trước */}
+          <div className="flip-face absolute inset-0 rounded-2xl border-2 border-border bg-card p-6 sm:p-10 shadow-md transition-colors hover:border-primary/45 flex flex-col items-center justify-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Badge variant="secondary">Tiếng Anh</Badge>
+              <Badge variant="outline">
+                {VOCAB_WORD_TYPE_LABELS[current.wordType]} ({VOCAB_WORD_TYPE_SHORT[current.wordType]})
+              </Badge>
+              {current.mastered && <Badge variant="success">Đã thuộc</Badge>}
+              {current.intervalDays && current.intervalDays > 0 ? (
+                <Badge variant="outline" className="text-[11px] gap-1">
+                  <Clock className="size-3" />
+                  SRS: {current.intervalDays}d
+                </Badge>
+              ) : null}
+            </div>
             <div className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
               {current.term}
             </div>
@@ -248,25 +245,38 @@ export function FlashcardMode({
               </div>
             )}
             <div className="pt-2 text-xs text-muted-foreground">
-              Nhấn vào thẻ hoặc phím <kbd className="rounded border bg-muted px-1.5 py-0.5">Space</kbd> để xem nghĩa
+              Nhấn vào thẻ hoặc phím <kbd className="rounded border bg-muted px-1.5 py-0.5">Space</kbd> để lật 3D
             </div>
-          </>
-        ) : (
-          <>
+          </div>
+
+          {/* Mặt sau */}
+          <div className="flip-face flip-face-back absolute inset-0 rounded-2xl border-2 border-primary/35 bg-gradient-to-br from-indigo-50/90 via-white to-slate-50 p-6 sm:p-10 shadow-md flex flex-col items-center justify-center gap-4">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Badge variant="default">Nghĩa tiếng Việt</Badge>
+              <Badge variant="outline">
+                {VOCAB_WORD_TYPE_LABELS[current.wordType]} ({VOCAB_WORD_TYPE_SHORT[current.wordType]})
+              </Badge>
+              {current.mastered && <Badge variant="success">Đã thuộc</Badge>}
+            </div>
             <div className="text-2xl sm:text-3xl font-bold text-primary">
               {current.meaningVi}
             </div>
             {current.exampleEn && (
-              <div className="max-w-lg space-y-1 rounded-xl bg-white/90 border p-4 text-sm text-left">
+              <div className="max-w-lg space-y-1 rounded-xl bg-white/95 border p-4 text-sm text-left shadow-xs">
                 <div className="font-medium text-slate-900">{current.exampleEn}</div>
                 {current.exampleVi && (
                   <div className="text-xs text-muted-foreground">{current.exampleVi}</div>
                 )}
               </div>
             )}
-          </>
-        )}
-      </button>
+            <div className="text-xs text-muted-foreground">
+              Nhấn <kbd className="rounded border bg-white px-1.5 py-0.5">1</kbd> Chưa thuộc ·{" "}
+              <kbd className="rounded border bg-white px-1.5 py-0.5">2</kbd> Nhớ tạm ·{" "}
+              <kbd className="rounded border bg-white px-1.5 py-0.5">3</kbd> Đã thuộc
+            </div>
+          </div>
+        </button>
+      </div>
 
       {/* Thanh hành động */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">

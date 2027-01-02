@@ -1,5 +1,6 @@
 import type { Profile } from "@prisma/client";
 import { Navbar } from "@/components/layout/navbar";
+import { PageTransition } from "@/components/ui/page-transition";
 import { getOrCreateProfile } from "@/lib/auth";
 
 export async function AppShell({
@@ -32,9 +33,11 @@ export async function AppShell({
             : null
         }
       />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1">
+        <PageTransition>{children}</PageTransition>
+      </main>
       <footer className="border-t bg-card py-5 text-center text-xs text-muted-foreground">
-        TOEIC Master VN · Hệ thống luyện thi TOEIC Listening & Reading · Điểm số quy đổi mang tính chất ước tính tham khảo.
+        TOEIC Master VN · Hệ thống luyện thi TOEIC Reading &amp; Từ vựng · Điểm số quy đổi mang tính chất ước tính tham khảo.
       </footer>
     </div>
   );

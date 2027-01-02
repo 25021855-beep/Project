@@ -156,7 +156,7 @@ export default async function DashboardPage({
 
         {/* Hàng 1: thống kê luyện đề */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="py-4 gap-1">
+          <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
             <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
               <CardTitle className="text-xs font-medium text-muted-foreground">
                 {bestScore > 0 ? "Kỷ lục điểm tổng" : "Kỷ lục Reading"}
@@ -172,7 +172,7 @@ export default async function DashboardPage({
             </CardContent>
           </Card>
 
-          <Card className="py-4 gap-1">
+          <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
             <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
               <CardTitle className="text-xs font-medium text-muted-foreground">
                 Độ chính xác tích lũy
@@ -191,7 +191,7 @@ export default async function DashboardPage({
             </CardContent>
           </Card>
 
-          <Card className="py-4 gap-1">
+          <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md">
             <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
               <CardTitle className="text-xs font-medium text-muted-foreground">
                 Đề đã lưu
@@ -208,7 +208,7 @@ export default async function DashboardPage({
             </CardContent>
           </Card>
 
-          <Card className="py-4 gap-1">
+          <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md">
             <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
               <CardTitle className="text-xs font-medium text-muted-foreground">
                 Câu sai cần ôn lại
@@ -223,7 +223,7 @@ export default async function DashboardPage({
 
         {/* Hàng 2: chuỗi ngày học & tiến độ từ vựng */}
         <div className="grid gap-4 sm:grid-cols-3">
-          <Card className="py-4 gap-1 border-orange-200/80 bg-orange-50/40">
+          <Card className="py-4 gap-1 border-orange-200 bg-orange-50/75 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
               <CardTitle className="text-xs font-medium text-orange-800">
                 Chuỗi ngày học liên tiếp
@@ -234,13 +234,13 @@ export default async function DashboardPage({
               <span className="text-2xl font-bold text-orange-700">
                 {studyStreak} ngày
               </span>
-              <span className="text-xs text-orange-800/75">
+              <span className="text-xs text-orange-800/80">
                 {studyStreak > 0 ? "Giữ vững phong độ!" : "Học ngay hôm nay"}
               </span>
             </CardContent>
           </Card>
 
-          <Card className="py-4 gap-1">
+          <Card className="py-4 gap-1 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
             <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
               <CardTitle className="text-xs font-medium text-muted-foreground">
                 Từ vựng đã thuộc
@@ -257,7 +257,7 @@ export default async function DashboardPage({
             </CardContent>
           </Card>
 
-          <Card className="py-4 gap-1 border-amber-200/80 bg-amber-50/35">
+          <Card className="py-4 gap-1 border-amber-200 bg-amber-50/70 hover:-translate-y-0.5 hover:shadow-md">
             <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
               <CardTitle className="text-xs font-medium text-amber-800">
                 Từ đến hạn ôn (SRS)
