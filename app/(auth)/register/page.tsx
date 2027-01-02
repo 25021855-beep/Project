@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BookOpen, CheckCircle2, Loader2 } from "lucide-react";
+import { BookOpen, CheckCircle2, Home, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/utils/supabase/client";
 import { registerSchema } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -67,7 +68,18 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 via-background to-slate-100 p-4">
+      <Button
+        variant="outline"
+        size="sm"
+        className="absolute top-4 left-4 bg-card/90 backdrop-blur shadow-xs"
+        asChild
+      >
+        <Link href="/">
+          <Home className="size-4" />
+          Trang chủ
+        </Link>
+      </Button>
       <Card className="w-full max-w-md shadow-lg animate-pop-in">
         <CardHeader className="text-center space-y-2">
           <Link
@@ -121,9 +133,8 @@ export default function RegisterPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="password">Mật khẩu (tối thiểu 8 ký tự)</Label>
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -133,9 +144,8 @@ export default function RegisterPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="confirmPassword">Xác nhận mật khẩu</Label>
-                <Input
+                <PasswordInput
                   id="confirmPassword"
-                  type="password"
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
