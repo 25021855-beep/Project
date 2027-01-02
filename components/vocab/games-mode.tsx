@@ -479,7 +479,7 @@ export function SpeedQuizGameMode({
                 <Star className={cn("size-4", starredMap[current.word.id] && "fill-amber-400 text-amber-500")} />
               </Button>
             </div>
-            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100 py-2">
+            <div className="text-3xl font-bold text-slate-900 py-2">
               {current.word.term}
             </div>
           </div>

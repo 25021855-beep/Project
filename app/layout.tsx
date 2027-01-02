@@ -37,14 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} scroll-smooth`} suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("toeic-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches)){document.documentElement.classList.add("dark");}}catch(e){}})();`,
-          }}
-        />
-      </head>
+    <html lang="vi" className={`${beVietnamPro.variable} scroll-smooth`}>
       <body className="min-h-screen bg-background font-sans text-foreground">
         {children}
         <Toaster position="top-right" richColors closeButton />

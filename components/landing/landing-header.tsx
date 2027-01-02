@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookOpen, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { cn } from "@/lib/utils";
 
 type LandingHeaderProps = {
@@ -124,8 +123,7 @@ export function LandingHeader({ isAuthenticated, userName }: LandingHeaderProps)
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2 shrink-0">
-          <ThemeToggle />
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           {isAuthenticated ? (
             <>
               {userName && (
@@ -155,18 +153,15 @@ export function LandingHeader({ isAuthenticated, userName }: LandingHeaderProps)
           )}
         </div>
 
-        <div className="flex md:hidden items-center gap-1">
-          <ThemeToggle />
-          <button
-            type="button"
-            className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Mở menu điều hướng"
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="md:hidden rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label="Mở menu điều hướng"
+          aria-expanded={mobileOpen}
+        >
+          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
       </div>
 
       {/* Scroll progress indicator */}

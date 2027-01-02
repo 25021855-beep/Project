@@ -406,7 +406,7 @@ export function QuizMode({
                 </div>
               </div>
             ) : (
-              <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              <div className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
                 {current.prompt}
               </div>
             )}
