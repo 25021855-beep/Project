@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Toaster } from "sonner";
 import { getSiteUrl } from "@/lib/utils";
 import "./globals.css";
@@ -39,6 +41,8 @@ export default function RootLayout({
       <body className="min-h-screen bg-background font-sans text-foreground">
         {children}
         <Toaster position="top-right" richColors closeButton />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -7,8 +7,10 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   RotateCcw,
   Shuffle,
+  Star,
   Volume2,
   XCircle,
 } from "lucide-react";
@@ -32,8 +34,12 @@ export type VocabWordClient = {
   topic: string;
   isSystem: boolean;
   mastered: boolean;
+  isStarred?: boolean;
   correctCount: number;
   wrongCount: number;
+  repetitions?: number;
+  intervalDays?: number;
+  nextReviewAt?: string | null;
 };
 
 export function speakEnglish(text: string) {
@@ -67,9 +73,10 @@ export function FlashcardMode({
   const pct = words.length > 0 ? Math.round(((index + 1) / words.length) * 100) : 0;
 
   const markStatus = useCallback(
-    async (mastered: boolean) => {
+    async (mastered: boolean, quality?: number) => {
       if (!current) return;
       const wordId = current.id;
+      const q = quality ?? (mastered ? 4 : 1);
       setWords((prev) =>
         prev.map((w) => (w.id === wordId ? { ...w, mastered } : w))
       );
@@ -89,8 +96,9 @@ export function FlashcardMode({
               {
                 wordId,
                 mastered,
-                correctDelta: mastered ? 1 : 0,
-                wrongDelta: mastered ? 0 : 1,
+                quality: q,
+                correctDelta: q >= 3 ? 1 : 0,
+                wrongDelta: q < 3 ? 1 : 0,
               },
             ],
           }),
@@ -102,6 +110,29 @@ export function FlashcardMode({
     },
     [current, index, onProgressSynced, words.length]
   );
+
+  const toggleStar = useCallback(async () => {
+    if (!current) return;
+    const wordId = current.id;
+    const nextStar = !current.isStarred;
+    setWords((prev) =>
+      prev.map((w) => (w.id === wordId ? { ...w, isStarred: nextStar } : w))
+    );
+    try {
+      const res = await fetch(`/api/vocab/words/${wordId}/star`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isStarred: nextStar }),
+      });
+      if (!res.ok) throw new Error();
+      onProgressSynced?.();
+    } catch {
+      setWords((prev) =>
+        prev.map((w) => (w.id === wordId ? { ...w, isStarred: !nextStar } : w))
+      );
+      toast.error("Không thể cập nhật dấu sao.");
+    }
+  }, [current, onProgressSynced]);
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
@@ -116,14 +147,18 @@ export function FlashcardMode({
         setFlipped(false);
         setIndex((i) => i + 1);
       } else if (e.key === "1") {
-        markStatus(false);
+        markStatus(false, 1);
       } else if (e.key === "2") {
-        markStatus(true);
+        markStatus(false, 3);
+      } else if (e.key === "3") {
+        markStatus(true, 4);
+      } else if (e.key === "s" || e.key === "S") {
+        toggleStar();
       }
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [index, markStatus, words.length]);
+  }, [index, markStatus, toggleStar, words.length]);
 
   function handleShuffle() {
     const copy = [...words];
@@ -181,7 +216,7 @@ export function FlashcardMode({
             : "border-border bg-card hover:border-primary/40"
         )}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-center gap-2">
           <Badge variant={flipped ? "default" : "secondary"}>
             {flipped ? "Nghĩa tiếng Việt" : "Tiếng Anh"}
           </Badge>
@@ -189,6 +224,12 @@ export function FlashcardMode({
             {VOCAB_WORD_TYPE_LABELS[current.wordType]} ({VOCAB_WORD_TYPE_SHORT[current.wordType]})
           </Badge>
           {current.mastered && <Badge variant="success">Đã thuộc</Badge>}
+          {current.intervalDays && current.intervalDays > 0 ? (
+            <Badge variant="outline" className="text-[11px] gap-1">
+              <Clock className="size-3" />
+              SRS: {current.intervalDays}d
+            </Badge>
+          ) : null}
         </div>
 
         {!flipped ? (
@@ -228,34 +269,59 @@ export function FlashcardMode({
       </button>
 
       {/* Thanh hành động */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={(e) => {
-            e.stopPropagation();
-            speakEnglish(current.term);
-          }}
-        >
-          <Volume2 className="size-4" />
-          Nghe phát âm
-        </Button>
-
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
           <Button
             variant="outline"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              speakEnglish(current.term);
+            }}
+          >
+            <Volume2 className="size-4" />
+            Phát âm
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleStar}
+            className={cn(
+              current.isStarred && "border-amber-400 bg-amber-50 text-amber-700 hover:bg-amber-100"
+            )}
+            title="Đánh dấu sao (phím S)"
+          >
+            <Star className={cn("size-4", current.isStarred && "fill-amber-500 text-amber-500")} />
+            {current.isStarred ? "Đã gắn sao" : "Gắn sao (S)"}
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
             className="border-rose-300 text-rose-700 hover:bg-rose-50"
-            onClick={() => markStatus(false)}
+            onClick={() => markStatus(false, 1)}
           >
             <XCircle className="size-4" />
             Chưa thuộc (1)
           </Button>
           <Button
+            variant="outline"
+            size="sm"
+            className="border-amber-300 text-amber-700 hover:bg-amber-50"
+            onClick={() => markStatus(false, 3)}
+          >
+            <Clock className="size-4" />
+            Nhớ tạm (2)
+          </Button>
+          <Button
+            size="sm"
             className="bg-emerald-600 hover:bg-emerald-700 text-white"
-            onClick={() => markStatus(true)}
+            onClick={() => markStatus(true, 4)}
           >
             <CheckCircle2 className="size-4" />
-            Đã thuộc (2)
+            Đã thuộc (3)
           </Button>
         </div>
       </div>

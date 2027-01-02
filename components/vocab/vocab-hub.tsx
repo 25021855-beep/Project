@@ -1,13 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   BookOpen,
   Brain,
+  Clock,
   FileUp,
+  FolderPlus,
   Gamepad2,
+  ListChecks,
   Loader2,
+  Star,
   Trash2,
   Zap,
 } from "lucide-react";
@@ -18,6 +23,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { NativeSelect } from "@/components/ui/native-select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import { MAX_VOCAB_SESSION_WORDS, VOCAB_WORD_TYPE_LABELS } from "@/lib/vocab";
 import {
   FlashcardMode,
@@ -53,11 +67,15 @@ export function VocabHub({
   userDecks,
   totalSystemWords,
   masteredTotal,
+  dueCount,
+  starredCount,
 }: {
   systemDecks: DeckSummary[];
   userDecks: DeckSummary[];
   totalSystemWords: number;
   masteredTotal: number;
+  dueCount: number;
+  starredCount: number;
 }) {
   const router = useRouter();
   const [active, setActive] = useState<ActiveMode>({ kind: "HUB" });
@@ -65,25 +83,36 @@ export function VocabHub({
   const [wordType, setWordType] = useState("");
   const [limit, setLimit] = useState(20);
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+  const [onlyDue, setOnlyDue] = useState(false);
+  const [onlyStarred, setOnlyStarred] = useState(false);
   const [quizType, setQuizType] = useState<QuizQuestionType>("MIXED");
   const [loadingMode, setLoadingMode] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newTitle, setNewTitle] = useState("");
+  const [newTopic, setNewTopic] = useState("Từ vựng tự tạo");
+  const [newDesc, setNewDesc] = useState("");
+  const [creatingDeck, setCreatingDeck] = useState(false);
   const [deletingDeckId, setDeletingDeckId] = useState<string | null>(null);
 
   async function launch(
     kind: "FLASHCARD" | "QUIZ" | "MATCH" | "SPEED",
-    overrideDeckId?: string
+    opts?: { deckId?: string; onlyDue?: boolean; onlyStarred?: boolean; tag?: string }
   ) {
     const safeLimit = Math.min(MAX_VOCAB_SESSION_WORDS, Math.max(1, Math.floor(limit || 20)));
     setLimit(safeLimit);
-    setLoadingMode(kind);
+    setLoadingMode(opts?.tag || kind);
     try {
       const qs = new URLSearchParams();
       qs.set("limit", String(safeLimit));
-      const targetDeck = overrideDeckId ?? deckId;
-      if (targetDeck) qs.set("deckId", targetDeck);
-      if (wordType && !overrideDeckId) qs.set("wordType", wordType);
-      if (onlyUnmastered) qs.set("onlyUnmastered", "1");
+      const targetDeck = opts?.deckId ?? deckId;
+      if (targetDeck && !opts?.onlyDue && !opts?.onlyStarred) qs.set("deckId", targetDeck);
+      if (wordType && !opts?.deckId && !opts?.onlyDue && !opts?.onlyStarred) {
+        qs.set("wordType", wordType);
+      }
+      if (onlyUnmastered && !opts?.onlyDue && !opts?.onlyStarred) qs.set("onlyUnmastered", "1");
+      if (opts?.onlyDue ?? onlyDue) qs.set("onlyDue", "1");
+      if (opts?.onlyStarred ?? onlyStarred) qs.set("onlyStarred", "1");
 
       const res = await fetch(`/api/vocab/session?${qs.toString()}`);
       const json = await res.json();
@@ -94,7 +123,7 @@ export function VocabHub({
 
       const words: VocabWordClient[] = json.words || [];
       if (words.length === 0) {
-        toast.warning("Không có từ nào phù hợp bộ lọc (có thể bạn đã thuộc hết!).");
+        toast.warning("Không có từ nào phù hợp bộ lọc hiện tại.");
         return;
       }
       if (kind === "QUIZ" && words.length < 2 && quizType !== "WRITING") {
@@ -115,6 +144,40 @@ export function VocabHub({
       toast.error("Lỗi kết nối máy chủ.");
     } finally {
       setLoadingMode(null);
+    }
+  }
+
+  async function handleCreateManualDeck(e: React.FormEvent) {
+    e.preventDefault();
+    if (newTitle.trim().length < 2) {
+      toast.error("Vui lòng nhập tên bộ từ tối thiểu 2 ký tự.");
+      return;
+    }
+    setCreatingDeck(true);
+    try {
+      const res = await fetch("/api/vocab/decks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: newTitle.trim(),
+          topic: newTopic.trim() || "Từ vựng tự tạo",
+          description: newDesc.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast.error(json.error || "Không thể tạo bộ từ.");
+        return;
+      }
+      toast.success("Đã tạo bộ từ mới!");
+      setCreateOpen(false);
+      setNewTitle("");
+      setNewDesc("");
+      router.push(`/vocab/${json.deck.id}`);
+    } catch {
+      toast.error("Lỗi kết nối.");
+    } finally {
+      setCreatingDeck(false);
     }
   }
 
@@ -194,16 +257,22 @@ export function VocabHub({
             Học từ vựng &amp; Trò chơi (kiểu Quizlet)
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Học thẻ Flashcard, kiểm tra nhiều dạng, chơi game phản xạ với <strong>{totalSystemWords.toLocaleString("vi-VN")}</strong> từ, động từ &amp; từ ghép theo chủ đề hoặc tự quét file PDF của giáo viên.
+            Lấy ngẫu nhiên trên đủ <strong>{totalSystemWords.toLocaleString("vi-VN")}</strong> từ hệ thống, hỗ trợ lặp lại ngắt quãng (SM-2), gắn sao từ khó, tự tạo bộ từ và quét file PDF giáo viên.
           </p>
         </div>
-        <Button onClick={() => setUploadOpen(true)}>
-          <FileUp className="size-4" />
-          Tải PDF quét từ mới
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setCreateOpen(true)}>
+            <FolderPlus className="size-4" />
+            Tạo bộ từ mới
+          </Button>
+          <Button onClick={() => setUploadOpen(true)}>
+            <FileUp className="size-4" />
+            Tải PDF quét từ mới
+          </Button>
+        </div>
       </div>
 
-      {/* Thống kê */}
+      {/* Thống kê & lối tắt SRS / Gắn sao */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="py-4 gap-1">
           <CardHeader className="px-5 pb-0">
@@ -225,24 +294,56 @@ export function VocabHub({
             {masteredTotal.toLocaleString("vi-VN")}
           </CardContent>
         </Card>
-        <Card className="py-4 gap-1">
-          <CardHeader className="px-5 pb-0">
-            <CardTitle className="text-xs font-medium text-muted-foreground">
-              Chủ đề hệ thống
+        <Card className="py-4 gap-1.5 border-amber-200/80 bg-amber-50/40">
+          <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
+            <CardTitle className="text-xs font-medium text-amber-800">
+              Cần ôn hôm nay (SRS)
             </CardTitle>
+            <Clock className="size-4 text-amber-600" />
           </CardHeader>
-          <CardContent className="text-2xl font-bold">
-            {systemDecks.length}
+          <CardContent className="flex items-center justify-between gap-2">
+            <span className="text-2xl font-bold text-amber-700">{dueCount}</span>
+            {dueCount > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs bg-white"
+                disabled={loadingMode !== null}
+                onClick={() => launch("FLASHCARD", { onlyDue: true, tag: "DUE" })}
+              >
+                {loadingMode === "DUE" ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : (
+                  "Ôn ngay"
+                )}
+              </Button>
+            )}
           </CardContent>
         </Card>
-        <Card className="py-4 gap-1">
-          <CardHeader className="px-5 pb-0">
+        <Card className="py-4 gap-1.5">
+          <CardHeader className="px-5 pb-0 flex-row items-center justify-between">
             <CardTitle className="text-xs font-medium text-muted-foreground">
-              File PDF của bạn
+              Từ đã gắn sao
             </CardTitle>
+            <Star className="size-4 text-amber-500 fill-amber-400" />
           </CardHeader>
-          <CardContent className="text-2xl font-bold">
-            {userDecks.length}
+          <CardContent className="flex items-center justify-between gap-2">
+            <span className="text-2xl font-bold">{starredCount}</span>
+            {starredCount > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs"
+                disabled={loadingMode !== null}
+                onClick={() => launch("FLASHCARD", { onlyStarred: true, tag: "STAR" })}
+              >
+                {loadingMode === "STAR" ? (
+                  <Loader2 className="size-3 animate-spin" />
+                ) : (
+                  "Học từ sao"
+                )}
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -260,12 +361,12 @@ export function VocabHub({
             <div className="space-y-1.5">
               <Label>Nguồn từ / Chủ đề</Label>
               <NativeSelect value={deckId} onChange={(e) => setDeckId(e.target.value)}>
-                <option value="">Tất cả (hệ thống + PDF)</option>
+                <option value="">Tất cả (hệ thống + cá nhân)</option>
                 {userDecks.length > 0 && (
-                  <optgroup label="File PDF của bạn">
+                  <optgroup label="Bộ từ cá nhân của bạn">
                     {userDecks.map((d) => (
                       <option key={d.id} value={d.id}>
-                        [PDF] {d.title} ({d.wordCount})
+                        [{d.sourceType}] {d.title} ({d.wordCount})
                       </option>
                     ))}
                   </optgroup>
@@ -335,15 +436,35 @@ export function VocabHub({
             </div>
           </div>
 
-          <label className="inline-flex items-center gap-2 text-sm cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={onlyUnmastered}
-              onChange={(e) => setOnlyUnmastered(e.target.checked)}
-              className="size-4 accent-primary"
-            />
-            Chỉ lấy các từ tôi <strong>chưa thuộc</strong>
-          </label>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={onlyUnmastered}
+                onChange={(e) => setOnlyUnmastered(e.target.checked)}
+                className="size-4 accent-primary"
+              />
+              Chỉ lấy từ <strong>chưa thuộc</strong>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={onlyDue}
+                onChange={(e) => setOnlyDue(e.target.checked)}
+                className="size-4 accent-amber-500"
+              />
+              Chỉ từ <strong>đến hạn ôn SRS</strong>
+            </label>
+            <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={onlyStarred}
+                onChange={(e) => setOnlyStarred(e.target.checked)}
+                className="size-4 accent-amber-500"
+              />
+              Chỉ từ <strong>đã gắn sao</strong>
+            </label>
+          </div>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-2">
             <Button
@@ -358,7 +479,7 @@ export function VocabHub({
                 <BookOpen className="size-5" />
               )}
               <span>Học Flashcard</span>
-              <span className="text-[11px] font-normal opacity-85">Lật thẻ &amp; phát âm</span>
+              <span className="text-[11px] font-normal opacity-85">SM-2 · gắn sao · phát âm</span>
             </Button>
 
             <Button
@@ -412,40 +533,42 @@ export function VocabHub({
         </CardContent>
       </Card>
 
-      {/* Bộ từ PDF cá nhân */}
+      {/* Bộ từ cá nhân (PDF & tự tạo) */}
       {userDecks.length > 0 && (
         <div className="space-y-3">
-          <h2 className="text-lg font-bold">File PDF từ vựng bạn đã tải lên ({userDecks.length})</h2>
+          <h2 className="text-lg font-bold">Bộ từ cá nhân của bạn ({userDecks.length})</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {userDecks.map((d) => (
               <Card key={d.id} className="py-4 gap-3 justify-between">
                 <CardHeader className="px-5 pb-0">
                   <div className="flex items-center justify-between gap-2">
-                    <Badge variant="warning">PDF cá nhân</Badge>
+                    <Badge variant={d.sourceType === "PDF" ? "warning" : "secondary"}>
+                      {d.sourceType === "PDF" ? "PDF cá nhân" : "Tự tạo"}
+                    </Badge>
                     <span className="text-xs font-semibold text-primary">
                       {d.wordCount} từ
                     </span>
                   </div>
                   <CardTitle className="text-sm leading-snug">{d.title}</CardTitle>
                   <CardDescription className="text-xs truncate">
-                    File: {d.fileName || "tai-lieu.pdf"}
+                    {d.sourceType === "PDF"
+                      ? `File: ${d.fileName || "tai-lieu.pdf"}`
+                      : d.description || d.topic}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="px-5 flex items-center gap-2">
+                <CardContent className="px-5 flex flex-wrap items-center gap-2">
                   <Button
                     size="sm"
-                    onClick={() => launch("FLASHCARD", d.id)}
-                    disabled={loadingMode !== null}
+                    onClick={() => launch("FLASHCARD", { deckId: d.id })}
+                    disabled={loadingMode !== null || d.wordCount === 0}
                   >
                     Học ngay
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => launch("QUIZ", d.id)}
-                    disabled={loadingMode !== null}
-                  >
-                    Kiểm tra
+                  <Button size="sm" variant="outline" asChild>
+                    <Link href={`/vocab/${d.id}`}>
+                      <ListChecks className="size-3.5" />
+                      Chi tiết / Sửa
+                    </Link>
                   </Button>
                   <Button
                     size="icon"
@@ -453,7 +576,7 @@ export function VocabHub({
                     className="ml-auto size-8 text-muted-foreground hover:text-destructive"
                     disabled={deletingDeckId === d.id}
                     onClick={() => handleDeleteUserDeck(d)}
-                    title="Xóa file PDF sau khi đã thuộc"
+                    title="Xóa bộ từ cá nhân"
                   >
                     {deletingDeckId === d.id ? (
                       <Loader2 className="size-4 animate-spin" />
@@ -491,7 +614,7 @@ export function VocabHub({
               <CardContent className="px-5 flex flex-wrap gap-2">
                 <Button
                   size="sm"
-                  onClick={() => launch("FLASHCARD", d.id)}
+                  onClick={() => launch("FLASHCARD", { deckId: d.id })}
                   disabled={loadingMode !== null}
                 >
                   Flashcard
@@ -499,24 +622,71 @@ export function VocabHub({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => launch("QUIZ", d.id)}
+                  onClick={() => launch("QUIZ", { deckId: d.id })}
                   disabled={loadingMode !== null}
                 >
                   Kiểm tra
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => launch("MATCH", d.id)}
-                  disabled={loadingMode !== null}
-                >
-                  Ghép thẻ
+                <Button size="sm" variant="ghost" asChild>
+                  <Link href={`/vocab/${d.id}`}>Xem từ</Link>
                 </Button>
               </CardContent>
             </Card>
           ))}
         </div>
       </div>
+
+      {/* Dialog tạo bộ từ thủ công */}
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Tạo bộ từ mới</DialogTitle>
+            <DialogDescription>
+              Tạo danh sách từ vựng cá nhân để tự thêm, sửa, xóa từng từ và học bằng Flashcard / Quiz / Game.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleCreateManualDeck} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="deck-title">Tên bộ từ *</Label>
+              <Input
+                id="deck-title"
+                placeholder="VD: Từ vựng bài 5 thầy Minh"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="deck-topic">Chủ đề</Label>
+              <Input
+                id="deck-topic"
+                placeholder="Từ vựng tự tạo"
+                value={newTopic}
+                onChange={(e) => setNewTopic(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="deck-desc">Mô tả ngắn</Label>
+              <Textarea
+                id="deck-desc"
+                placeholder="Ghi chú thêm (tùy chọn)..."
+                value={newDesc}
+                onChange={(e) => setNewDesc(e.target.value)}
+                rows={2}
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
+                Hủy
+              </Button>
+              <Button type="submit" disabled={creatingDeck}>
+                {creatingDeck && <Loader2 className="size-4 animate-spin" />}
+                Tạo &amp; mở bộ từ
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <PdfUploadDialog
         open={uploadOpen}

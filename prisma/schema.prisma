@@ -269,18 +269,25 @@ model VocabWord {
 }
 
 model VocabProgress {
-  id             String   @id @default(cuid())
-  userId         String   @map("user_id") @db.Uuid
-  wordId         String   @map("word_id")
-  mastered       Boolean  @default(false)
-  correctCount   Int      @default(0) @map("correct_count")
-  wrongCount     Int      @default(0) @map("wrong_count")
-  lastReviewedAt DateTime @default(now()) @map("last_reviewed_at")
+  id             String    @id @default(cuid())
+  userId         String    @map("user_id") @db.Uuid
+  wordId         String    @map("word_id")
+  mastered       Boolean   @default(false)
+  isStarred      Boolean   @default(false) @map("is_starred")
+  correctCount   Int       @default(0) @map("correct_count")
+  wrongCount     Int       @default(0) @map("wrong_count")
+  repetitions    Int       @default(0)
+  intervalDays   Int       @default(0) @map("interval_days")
+  easeFactor     Float     @default(2.5) @map("ease_factor")
+  nextReviewAt   DateTime? @map("next_review_at")
+  lastReviewedAt DateTime  @default(now()) @map("last_reviewed_at")
 
   user Profile   @relation(fields: [userId], references: [id], onDelete: Cascade)
   word VocabWord @relation(fields: [wordId], references: [id], onDelete: Cascade)
 
   @@unique([userId, wordId])
   @@index([userId, mastered])
+  @@index([userId, nextReviewAt])
+  @@index([userId, isStarred])
   @@map("vocab_progress")
 }

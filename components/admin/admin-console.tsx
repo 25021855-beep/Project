@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  BookText,
   CheckCircle2,
+  ClipboardList,
   FileSpreadsheet,
   Headphones,
   Image as ImageIcon,
@@ -37,6 +39,7 @@ import {
   type GroupRecord,
 } from "@/components/admin/group-form-dialog";
 import { ImportDialog } from "@/components/admin/import-dialog";
+import { AdminVocabPanel } from "@/components/admin/admin-vocab-panel";
 import { ACTIVE_PARTS, DIFFICULTY_LABELS, LISTENING_ENABLED, PART_INFO, STATUS_LABELS } from "@/lib/toeic";
 
 export type BankItem = {
@@ -88,6 +91,7 @@ export function AdminConsole({
   const [groupOpen, setGroupOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState<GroupRecord | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [adminSection, setAdminSection] = useState<"questions" | "vocab">("questions");
 
   const [refreshTick, setRefreshTick] = useState(0);
 
@@ -184,6 +188,29 @@ export function AdminConsole({
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2 border-b pb-3">
+        <Button
+          size="sm"
+          variant={adminSection === "questions" ? "default" : "outline"}
+          onClick={() => setAdminSection("questions")}
+        >
+          <ClipboardList className="size-4" />
+          Ngân hàng câu hỏi ({stats.totalQuestions.toLocaleString("vi-VN")})
+        </Button>
+        <Button
+          size="sm"
+          variant={adminSection === "vocab" ? "default" : "outline"}
+          onClick={() => setAdminSection("vocab")}
+        >
+          <BookText className="size-4" />
+          Kho từ vựng hệ thống
+        </Button>
+      </div>
+
+      {adminSection === "vocab" ? (
+        <AdminVocabPanel />
+      ) : (
+        <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
@@ -516,6 +543,8 @@ export function AdminConsole({
         onOpenChange={setImportOpen}
         onImported={refreshAll}
       />
+        </>
+      )}
     </div>
   );
 }

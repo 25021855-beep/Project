@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { requireUserPage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { EXAM_MODE_LABELS, EXAM_TYPE_LABELS } from "@/lib/toeic";
+import { EXAM_MODE_LABELS, EXAM_TYPE_LABELS, LISTENING_ENABLED } from "@/lib/toeic";
 import { formatDateTimeVN, formatDateVN } from "@/lib/utils";
 import { ProgressCharts } from "@/components/study/progress-charts";
 import { RetryWrongButton } from "@/components/exams/retry-wrong-button";
@@ -92,7 +92,9 @@ export default async function HistoryPage() {
               Lịch sử & Biểu đồ tiến bộ
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Theo dõi quá trình luyện tập, điểm ước tính 10–990 và ôn lại toàn bộ câu sai.
+              {LISTENING_ENABLED
+                ? "Theo dõi quá trình luyện tập, điểm ước tính 10–990 và ôn lại toàn bộ câu sai."
+                : "Theo dõi quá trình luyện tập, điểm Reading ước tính 5–495 và ôn lại toàn bộ câu sai."}
             </p>
           </div>
           {wrongAnswers.length > 0 && (

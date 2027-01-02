@@ -9,6 +9,7 @@ import {
 import { formatDurationSpent, formatTimer } from "../lib/utils";
 import { checkRateLimit } from "../lib/rate-limit";
 import { parseVocabText } from "../lib/vocab-pdf-parser";
+import { computeNextSrs, computeStudyStreak } from "../lib/vocab-srs";
 
 describe("TOEIC score estimation", () => {
   it("returns realistic bounds for Reading-only attempts", () => {
@@ -160,5 +161,38 @@ describe("Vocab PDF text parser", () => {
     assert.equal(entries[2].wordType, "PHRASAL_VERB");
     assert.equal(entries[3].wordType, "COMPOUND");
     assert.equal(entries[4].meaningVi, "báo cáo chi phí");
+  });
+});
+
+describe("Vocab SRS (SM-2) & study streak", () => {
+  it("schedules increasing intervals on repeated recalls and resets on lapse", () => {
+    const base = new Date("2027-01-02T00:00:00.000Z");
+    const r1 = computeNextSrs({ repetitions: 0, intervalDays: 0, easeFactor: 2.5 }, 4, base);
+    assert.equal(r1.repetitions, 1);
+    assert.equal(r1.intervalDays, 1);
+
+    const r2 = computeNextSrs(r1, 4, base);
+    assert.equal(r2.repetitions, 2);
+    assert.equal(r2.intervalDays, 6);
+
+    const r3 = computeNextSrs(r2, 5, base);
+    assert.equal(r3.repetitions, 3);
+    assert.ok(r3.intervalDays > 6);
+
+    const lapse = computeNextSrs(r3, 1, base);
+    assert.equal(lapse.repetitions, 0);
+    assert.equal(lapse.intervalDays, 1);
+    assert.ok(lapse.easeFactor >= 1.3);
+  });
+
+  it("computes consecutive study streak accurately", () => {
+    const now = Date.now();
+    const d0 = new Date(now);
+    const d1 = new Date(now - 86_400_000);
+    const d2 = new Date(now - 2 * 86_400_000);
+    const d4 = new Date(now - 4 * 86_400_000);
+    assert.equal(computeStudyStreak([d0, d1, d2, d4]), 3);
+    assert.equal(computeStudyStreak([d4]), 0);
+    assert.equal(computeStudyStreak([]), 0);
   });
 });

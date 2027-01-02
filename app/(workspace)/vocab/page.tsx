@@ -7,8 +7,9 @@ export const dynamic = "force-dynamic";
 
 export default async function VocabPage() {
   const profile = await requireUserPage("/vocab");
+  const now = new Date();
 
-  const [decks, masteredTotal] = await Promise.all([
+  const [decks, masteredTotal, dueCount, starredCount] = await Promise.all([
     prisma.vocabDeck.findMany({
       where: {
         OR: [{ sourceType: "SYSTEM" }, { userId: profile.id }],
@@ -17,6 +18,15 @@ export default async function VocabPage() {
     }),
     prisma.vocabProgress.count({
       where: { userId: profile.id, mastered: true },
+    }),
+    prisma.vocabProgress.count({
+      where: {
+        userId: profile.id,
+        nextReviewAt: { not: null, lte: now },
+      },
+    }),
+    prisma.vocabProgress.count({
+      where: { userId: profile.id, isStarred: true },
     }),
   ]);
 
@@ -43,6 +53,8 @@ export default async function VocabPage() {
           userDecks={userDecks}
           totalSystemWords={totalSystemWords}
           masteredTotal={masteredTotal}
+          dueCount={dueCount}
+          starredCount={starredCount}
         />
       </div>
     </AppShell>
