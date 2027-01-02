@@ -7,6 +7,7 @@ import {
   BookOpen,
   BookText,
   ClipboardList,
+  GraduationCap,
   History,
   LayoutDashboard,
   LogOut,
@@ -49,6 +50,7 @@ export function Navbar({ user }: NavbarProps) {
     ? [
         { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
         { href: "/exams", label: "Đề thi", icon: ClipboardList },
+        { href: "/review", label: "Ôn tập", icon: GraduationCap },
         { href: "/vocab", label: "Từ vựng", icon: BookText },
         { href: "/history", label: "Lịch sử & Tiến bộ", icon: History },
         ...(user.role === "ADMIN"

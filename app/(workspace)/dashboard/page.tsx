@@ -363,6 +363,12 @@ export default async function DashboardPage({
                 </Link>
               </Button>
               <Button variant="outline" className="w-full justify-between" asChild>
+                <Link href="/review">
+                  Ôn tập theo chủ đề &amp; đoạn văn
+                  <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button variant="outline" className="w-full justify-between" asChild>
                 <Link href="/vocab">
                   Học từ vựng, SRS &amp; PDF ({systemVocabTotal.toLocaleString("vi-VN")} từ)
                   <ArrowRight className="size-4" />

@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
         "/dashboard",
         "/exams",
         "/history",
+        "/review",
         "/vocab",
         "/profile",
         "/reset-password",

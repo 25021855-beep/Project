@@ -42,6 +42,10 @@ function ExamGeneratorInner({
   const router = useRouter();
   const searchParams = useSearchParams();
   const defaultType = searchParams.get("type");
+  const defaultTopicParam = searchParams.get("topic")?.trim() || "";
+  const matchedTopic = topics.some((t) => t.name === defaultTopicParam)
+    ? defaultTopicParam
+    : "";
   const initialTab =
     defaultType === "MINI_TEST" || defaultType === "PART_PRACTICE"
       ? defaultType
@@ -53,7 +57,7 @@ function ExamGeneratorInner({
   const [title, setTitle] = useState("");
   const [mode, setMode] = useState<"EXAM" | "PRACTICE">("EXAM");
   const [difficulty, setDifficulty] = useState<string>("");
-  const [topic, setTopic] = useState<string>("");
+  const [topic, setTopic] = useState<string>(matchedTopic);
   const [miniSize, setMiniSize] = useState<40 | 50>(40);
   const [selectedParts, setSelectedParts] = useState<number[]>([5]);
   const [questionCount, setQuestionCount] = useState(20);

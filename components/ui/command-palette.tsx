@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BookText,
   ClipboardList,
+  GraduationCap,
   History,
   LayoutDashboard,
   Plus,
@@ -65,6 +66,13 @@ export function CommandPalette({
         desc: "Tìm kiếm, đổi tên, làm lại hoặc xóa đề",
         icon: ClipboardList,
         keywords: "de thi exams list",
+      },
+      {
+        href: "/review",
+        label: "Ôn tập theo chủ đề & đoạn văn",
+        desc: "Xem lại câu đã làm, câu sai, dạng Part 5–7 và nguyên đoạn văn",
+        icon: GraduationCap,
+        keywords: "on tap chu de doan van review topic part 5 6 7 passage sai",
       },
       {
         href: "/vocab",
