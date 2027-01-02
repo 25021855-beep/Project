@@ -7,6 +7,7 @@ import { BookOpen, Home, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/utils/supabase/client";
 import { loginSchema } from "@/lib/validation";
+import { sanitizeNextPath } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -55,10 +56,7 @@ function LoginForm() {
 
       setRedirecting(true);
       toast.success("Đăng nhập thành công!");
-      const safeNext =
-        nextPath.startsWith("/") && !nextPath.startsWith("//")
-          ? nextPath
-          : "/dashboard";
+      const safeNext = sanitizeNextPath(nextPath, "/dashboard");
       router.push(safeNext);
     } catch {
       setRedirecting(false);

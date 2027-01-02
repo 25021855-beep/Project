@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Heart, RotateCcw, Star, Timer, Trophy, Volume2, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -118,8 +118,13 @@ export function MatchGameMode({
               }),
             }),
           })
-            .then(() => onProgressSynced?.())
-            .catch(() => {});
+            .then((res) => {
+              if (!res.ok) throw new Error();
+              onProgressSynced?.();
+            })
+            .catch(() => {
+              toast.error("Chưa đồng bộ được kết quả Ghép thẻ lên máy chủ.");
+            });
         }
       }
     } else {
@@ -285,6 +290,7 @@ export function SpeedQuizGameMode({
   const [streak, setStreak] = useState(0);
   const [finished, setFinished] = useState(false);
   const [answered, setAnswered] = useState<Array<{ wordId: string; ok: boolean }>>([]);
+  const timeoutLockRef = useRef(false);
 
   const current = questions[index];
 
@@ -298,13 +304,20 @@ export function SpeedQuizGameMode({
         body: JSON.stringify({
           updates: finalAnswered.map((a) => ({
             wordId: a.wordId,
+            mastered: a.ok,
             correctDelta: a.ok ? 1 : 0,
             wrongDelta: a.ok ? 0 : 1,
+            quality: a.ok ? 4 : 1,
           })),
         }),
       })
-        .then(() => onProgressSynced?.())
-        .catch(() => {});
+        .then((res) => {
+          if (!res.ok) throw new Error();
+          onProgressSynced?.();
+        })
+        .catch(() => {
+          toast.error("Chưa đồng bộ được kết quả Phản xạ nhanh lên máy chủ.");
+        });
     },
     [onProgressSynced]
   );
@@ -312,6 +325,7 @@ export function SpeedQuizGameMode({
   const pickOption = useCallback(
     (opt: string | null) => {
       if (finished || !current) return;
+      timeoutLockRef.current = false;
       const isCorrect = opt !== null && opt === current.word.meaningVi;
       const nextAnswered = [...answered, { wordId: current.word.id, ok: isCorrect }];
       setAnswered(nextAnswered);
@@ -338,19 +352,21 @@ export function SpeedQuizGameMode({
     [answered, current, finishGame, finished, index, lives, questions.length, streak, timeLeft]
   );
 
+  // Tách riêng tick và xử lý hết giờ để tránh gọi side-effect trong state updater (React Strict Mode)
   useEffect(() => {
-    if (finished) return;
-    const t = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          setTimeout(() => pickOption(null), 0);
-          return 8;
-        }
-        return prev - 1;
-      });
+    if (finished || !current) return;
+    if (timeLeft <= 0) {
+      if (timeoutLockRef.current) return;
+      timeoutLockRef.current = true;
+      const timerId = setTimeout(() => pickOption(null), 0);
+      return () => clearTimeout(timerId);
+    }
+
+    const tick = setTimeout(() => {
+      setTimeLeft((prev) => Math.max(0, prev - 1));
     }, 1000);
-    return () => clearInterval(t);
-  }, [finished, pickOption]);
+    return () => clearTimeout(tick);
+  }, [current, finished, pickOption, timeLeft]);
 
   useEffect(() => {
     if (finished || !current) return;

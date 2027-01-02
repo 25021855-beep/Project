@@ -44,6 +44,7 @@ export default async function DashboardPage({
     approvedCounts,
     vocabMastered,
     vocabDue,
+    systemVocabTotal,
     recentAttemptDates,
     recentVocabDates,
   ] = await Promise.all([
@@ -87,6 +88,9 @@ export default async function DashboardPage({
     }),
     prisma.vocabProgress.count({
       where: { userId: profile.id, nextReviewAt: { not: null, lte: now } },
+    }),
+    prisma.vocabWord.count({
+      where: { isSystem: true },
     }),
     prisma.attempt.findMany({
       where: { userId: profile.id, status: "SUBMITTED", submittedAt: { not: null } },
@@ -138,7 +142,7 @@ export default async function DashboardPage({
               Xin chào, {profile.fullName}!
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Ngân hàng hiện có <strong>{approvedCounts.toLocaleString("vi-VN")}</strong> câu Reading đã duyệt &amp; <strong>15.000</strong> từ vựng hệ thống.
+              Ngân hàng hiện có <strong>{approvedCounts.toLocaleString("vi-VN")}</strong> câu Reading đã duyệt &amp; <strong>{systemVocabTotal.toLocaleString("vi-VN")}</strong> từ vựng hệ thống.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -360,7 +364,7 @@ export default async function DashboardPage({
               </Button>
               <Button variant="outline" className="w-full justify-between" asChild>
                 <Link href="/vocab">
-                  Học từ vựng, SRS &amp; PDF (15.000 từ)
+                  Học từ vựng, SRS &amp; PDF ({systemVocabTotal.toLocaleString("vi-VN")} từ)
                   <ArrowRight className="size-4" />
                 </Link>
               </Button>

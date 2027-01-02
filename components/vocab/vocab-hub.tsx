@@ -136,7 +136,12 @@ export function VocabHub({
         toast.warning("Không có từ nào phù hợp bộ lọc hiện tại.");
         return;
       }
-      if (kind === "QUIZ" && words.length < 2 && quizType !== "WRITING") {
+      if (
+        kind === "QUIZ" &&
+        words.length < 2 &&
+        quizType !== "WRITING" &&
+        quizType !== "DICTATION"
+      ) {
         toast.warning("Cần ít nhất 2 từ để tạo bài kiểm tra trắc nghiệm.");
         return;
       }
@@ -381,7 +386,7 @@ export function VocabHub({
         <CardHeader>
           <CardTitle className="text-base">Chọn nguồn từ &amp; số lượng mỗi lượt (tối đa 200 từ)</CardTitle>
           <CardDescription>
-            Áp dụng chung cho cả Flashcard, Kiểm tra và 2 Trò chơi từ vựng
+            Áp dụng chung cho cả Flashcard, Kiểm tra và 4 Trò chơi từ vựng
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">

@@ -2,6 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Prisma, VocabWordType } from "@prisma/client";
 import { AuthError, requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parsePositiveInt } from "@/lib/utils";
+
+const VALID_WORD_TYPES = new Set<string>([
+  "NOUN",
+  "VERB",
+  "ADJ",
+  "ADV",
+  "PHRASAL_VERB",
+  "COLLOCATION",
+  "COMPOUND",
+  "PHRASE",
+]);
 
 export async function GET(request: NextRequest) {
   try {
@@ -10,12 +22,14 @@ export async function GET(request: NextRequest) {
     const deckId = sp.get("deckId")?.trim() || "";
     const wordType = sp.get("wordType")?.trim() || "";
     const search = sp.get("search")?.trim() || "";
-    const page = Math.max(1, Number(sp.get("page") || 1));
-    const pageSize = Math.min(50, Math.max(10, Number(sp.get("pageSize") || 20)));
+    const page = parsePositiveInt(sp.get("page"), 1, 1, 10_000);
+    const pageSize = parsePositiveInt(sp.get("pageSize"), 20, 10, 50);
 
     const where: Prisma.VocabWordWhereInput = { isSystem: true };
     if (deckId) where.deckId = deckId;
-    if (wordType) where.wordType = wordType as VocabWordType;
+    if (wordType && VALID_WORD_TYPES.has(wordType)) {
+      where.wordType = wordType as VocabWordType;
+    }
     if (search) {
       where.OR = [
         { term: { contains: search, mode: "insensitive" } },

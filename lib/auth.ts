@@ -86,7 +86,7 @@ export const getVerifiedAuthUser = cache(async () => {
 
 /**
  * Cache nhẹ profile trên bộ nhớ server (15 giây) cho trang đọc thông tin cá nhân
- * để tránh lặp lại query ~1s tới DB EU-West-1 khi chuyển tab liên tục.
+ * để tránh lặp lại query tới DB ap-southeast-1 (Singapore) khi chuyển tab liên tục.
  * Các API nhạy cảm (Admin/mutation) vẫn luôn đọc trực tiếp từ DB.
  */
 const profileCache = new Map<string, { profile: Profile; expiresAt: number }>();

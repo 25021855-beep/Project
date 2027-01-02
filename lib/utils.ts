@@ -78,3 +78,59 @@ export function getSiteUrl(): string {
   }
   return "http://localhost:3000";
 }
+
+/**
+ * Chuyển tiêu đề tiếng Việt có dấu thành tên file an toàn, dễ đọc.
+ */
+export function slugifyFilename(input: string, fallback = "tu-vung", maxLen = 60): string {
+  const slug = input
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9-_]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, maxLen);
+  return slug || fallback;
+}
+
+/**
+ * Chống CSV/Excel Formula Injection khi người dùng tự nhập nội dung bắt đầu bằng =, +, -, @, tab, CR.
+ */
+export function neutralizeSpreadsheetCell(value: string): string {
+  if (!value) return value;
+  const trimmed = value;
+  if (/^[=+\-@\t\r]/.test(trimmed)) {
+    return `'${trimmed}`;
+  }
+  return trimmed;
+}
+
+/**
+ * Chặn open-redirect (//evil.com, /\evil.com, https://...) cho tham số `next`.
+ */
+export function sanitizeNextPath(rawNext: string | null | undefined, fallback = "/dashboard"): string {
+  if (!rawNext || typeof rawNext !== "string") return fallback;
+  const trimmed = rawNext.trim();
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.startsWith("/\\")) {
+    return fallback;
+  }
+  return trimmed;
+}
+
+/**
+ * Parse số nguyên dương an toàn từ query param (tránh NaN gây lỗi Prisma 500).
+ */
+export function parsePositiveInt(
+  raw: string | null | undefined,
+  fallback: number,
+  min = 1,
+  max = 10_000
+): number {
+  if (!raw) return fallback;
+  const num = Number.parseInt(raw, 10);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}

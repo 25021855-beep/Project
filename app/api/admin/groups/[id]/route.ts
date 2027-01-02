@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { AuthError, requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { questionGroupSchema, questionStatusSchema } from "@/lib/validation";
@@ -151,7 +152,10 @@ export async function PATCH(
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    if (err instanceof Error && err.message === "NOT_FOUND") {
+    if (
+      (err instanceof Error && err.message === "NOT_FOUND") ||
+      (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025")
+    ) {
       return NextResponse.json({ error: "Không tìm thấy nhóm câu hỏi." }, { status: 404 });
     }
     return NextResponse.json({ error: "Không thể cập nhật nhóm câu hỏi." }, { status: 500 });
@@ -170,6 +174,9 @@ export async function DELETE(
   } catch (err) {
     if (err instanceof AuthError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2025") {
+      return NextResponse.json({ error: "Không tìm thấy nhóm câu hỏi." }, { status: 404 });
     }
     return NextResponse.json({ error: "Không thể xóa nhóm câu hỏi." }, { status: 500 });
   }

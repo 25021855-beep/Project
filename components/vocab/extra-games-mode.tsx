@@ -13,6 +13,7 @@ import {
   Volume2,
   XCircle,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -53,8 +54,13 @@ function syncGameProgress(
       }),
     }),
   })
-    .then(() => onProgressSynced?.())
-    .catch(() => {});
+    .then((res) => {
+      if (!res.ok) throw new Error();
+      onProgressSynced?.();
+    })
+    .catch(() => {
+      toast.error("Chưa đồng bộ được kết quả trò chơi lên máy chủ.");
+    });
 }
 
 // =============================================================================
@@ -632,11 +638,22 @@ export function CatchChickenGameMode({
   const [finished, setFinished] = useState(false);
 
   const advancingRef = useRef(false);
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const current = activeWords[index];
+
+  const clearTransitionTimer = useCallback(() => {
+    if (transitionTimerRef.current) {
+      clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearTransitionTimer, [clearTransitionTimer]);
 
   const advanceOrFinish = useCallback(
     (nextLives: number, nextWrongMap: Record<string, number>) => {
       advancingRef.current = false;
+      transitionTimerRef.current = null;
       setLockedId(null);
       setRoundResult("NONE");
 
@@ -686,7 +703,11 @@ export function CatchChickenGameMode({
         setStreak(0);
         setWrongMap(nextWrong);
         setRoundResult("MISS");
-        setTimeout(() => advanceOrFinish(nextLives, nextWrong), 900);
+        clearTransitionTimer();
+        transitionTimerRef.current = setTimeout(
+          () => advanceOrFinish(nextLives, nextWrong),
+          900
+        );
       }, 0);
       return () => clearTimeout(timerId);
     }
@@ -695,12 +716,22 @@ export function CatchChickenGameMode({
       setTimeLeft((t) => Math.max(0, t - 1));
     }, 1000);
     return () => clearTimeout(tick);
-  }, [advanceOrFinish, current, finished, lives, roundResult, timeLeft, wrongMap]);
+  }, [
+    advanceOrFinish,
+    clearTransitionTimer,
+    current,
+    finished,
+    lives,
+    roundResult,
+    timeLeft,
+    wrongMap,
+  ]);
 
   function catchChicken(chicken: ChickenOption) {
     if (finished || roundResult !== "NONE" || advancingRef.current || !current) return;
     advancingRef.current = true;
     setLockedId(chicken.id);
+    clearTransitionTimer();
 
     if (chicken.isCorrect) {
       const nextStreak = streak + 1;
@@ -710,7 +741,10 @@ export function CatchChickenGameMode({
       setScore((s) => s + 100 * bonus + timeLeft * 10);
       setRoundResult("HIT");
       speakEnglish(current.term);
-      setTimeout(() => advanceOrFinish(lives, wrongMap), 650);
+      transitionTimerRef.current = setTimeout(
+        () => advanceOrFinish(lives, wrongMap),
+        650
+      );
     } else {
       const nextLives = lives - 1;
       const nextWrong = {
@@ -721,11 +755,15 @@ export function CatchChickenGameMode({
       setStreak(0);
       setWrongMap(nextWrong);
       setRoundResult("MISS");
-      setTimeout(() => advanceOrFinish(nextLives, nextWrong), 900);
+      transitionTimerRef.current = setTimeout(
+        () => advanceOrFinish(nextLives, nextWrong),
+        900
+      );
     }
   }
 
   function restartWith(list: VocabWordClient[]) {
+    clearTransitionTimer();
     advancingRef.current = false;
     setActiveWords(list);
     setIndex(0);

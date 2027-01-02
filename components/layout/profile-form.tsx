@@ -9,6 +9,7 @@ import { resetPasswordSchema } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -194,9 +195,8 @@ export function ProfileForm({ profile, stats }: ProfileFormProps) {
             )}
             <div className="space-y-1.5">
               <Label htmlFor="new-pass">Mật khẩu mới</Label>
-              <Input
+              <PasswordInput
                 id="new-pass"
-                type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
@@ -205,9 +205,8 @@ export function ProfileForm({ profile, stats }: ProfileFormProps) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="confirm-new-pass">Xác nhận mật khẩu mới</Label>
-              <Input
+              <PasswordInput
                 id="confirm-new-pass"
-                type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"

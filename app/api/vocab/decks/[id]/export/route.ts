@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import { AuthError, requireUserApi } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { neutralizeSpreadsheetCell, slugifyFilename } from "@/lib/utils";
 import { VOCAB_WORD_TYPE_LABELS } from "@/lib/vocab";
 
 export async function GET(
@@ -34,24 +35,20 @@ export async function GET(
 
     const rows = words.map((w, idx) => ({
       STT: idx + 1,
-      "Từ vựng": w.term,
-      "Loại từ": VOCAB_WORD_TYPE_LABELS[w.wordType],
-      "Phiên âm": w.phonetic,
-      "Nghĩa tiếng Việt": w.meaningVi,
-      "Dạng từ": w.wordForms,
-      "Ví dụ tiếng Anh": w.exampleEn,
-      "Chủ đề": w.topic,
+      "Từ vựng": neutralizeSpreadsheetCell(w.term),
+      "Loại từ": neutralizeSpreadsheetCell(VOCAB_WORD_TYPE_LABELS[w.wordType]),
+      "Phiên âm": neutralizeSpreadsheetCell(w.phonetic),
+      "Nghĩa tiếng Việt": neutralizeSpreadsheetCell(w.meaningVi),
+      "Dạng từ": neutralizeSpreadsheetCell(w.wordForms),
+      "Ví dụ tiếng Anh": neutralizeSpreadsheetCell(w.exampleEn),
+      "Chủ đề": neutralizeSpreadsheetCell(w.topic),
     }));
 
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Tu vung");
 
-    const safeName = deck.title
-      .toLowerCase()
-      .replace(/[^a-z0-9-_]+/gi, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 60) || "tu-vung";
+    const safeName = slugifyFilename(deck.title, "tu-vung", 60);
 
     if (format === "csv") {
       const csv = "\uFEFF" + XLSX.utils.sheet_to_csv(ws);

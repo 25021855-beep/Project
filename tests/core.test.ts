@@ -6,7 +6,14 @@ import {
   importRowSchema,
   singleQuestionSchema,
 } from "../lib/validation";
-import { formatDurationSpent, formatTimer } from "../lib/utils";
+import {
+  formatDurationSpent,
+  formatTimer,
+  neutralizeSpreadsheetCell,
+  parsePositiveInt,
+  sanitizeNextPath,
+  slugifyFilename,
+} from "../lib/utils";
 import { checkRateLimit } from "../lib/rate-limit";
 import { parseVocabText } from "../lib/vocab-pdf-parser";
 import { computeNextSrs, computeStudyStreak } from "../lib/vocab-srs";
@@ -194,5 +201,37 @@ describe("Vocab SRS (SM-2) & study streak", () => {
     assert.equal(computeStudyStreak([d0, d1, d2, d4]), 3);
     assert.equal(computeStudyStreak([d4]), 0);
     assert.equal(computeStudyStreak([]), 0);
+  });
+});
+
+describe("Security & export helpers", () => {
+  it("slugifies Vietnamese filenames cleanly without dropping words", () => {
+    assert.equal(slugifyFilename("Từ vựng Tài chính & Kế toán"), "tu-vung-tai-chinh-ke-toan");
+    assert.equal(slugifyFilename("Động từ thông dụng"), "dong-tu-thong-dung");
+    assert.equal(slugifyFilename("!!!"), "tu-vung");
+  });
+
+  it("neutralizes spreadsheet formula injection prefixes", () => {
+    assert.equal(neutralizeSpreadsheetCell("=SUM(A1:A2)"), "'=SUM(A1:A2)");
+    assert.equal(neutralizeSpreadsheetCell("+cmd|' /C calc'!A0"), "'+cmd|' /C calc'!A0");
+    assert.equal(neutralizeSpreadsheetCell("-10"), "'-10");
+    assert.equal(neutralizeSpreadsheetCell("@risk"), "'@risk");
+    assert.equal(neutralizeSpreadsheetCell("negotiate"), "negotiate");
+  });
+
+  it("blocks open-redirect targets in sanitizeNextPath", () => {
+    assert.equal(sanitizeNextPath("/exams/new"), "/exams/new");
+    assert.equal(sanitizeNextPath("//evil.com"), "/dashboard");
+    assert.equal(sanitizeNextPath("/\\evil.com"), "/dashboard");
+    assert.equal(sanitizeNextPath("https://evil.com"), "/dashboard");
+    assert.equal(sanitizeNextPath(null), "/dashboard");
+  });
+
+  it("parses positive integers safely without returning NaN", () => {
+    assert.equal(parsePositiveInt("3", 1, 1, 100), 3);
+    assert.equal(parsePositiveInt("abc", 1, 1, 100), 1);
+    assert.equal(parsePositiveInt("-5", 1, 1, 100), 1);
+    assert.equal(parsePositiveInt("999", 1, 1, 50), 50);
+    assert.equal(parsePositiveInt(null, 2, 1, 50), 2);
   });
 });

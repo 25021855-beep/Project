@@ -72,50 +72,64 @@ export async function PATCH(
 
     const now = new Date();
 
-    if (filtered.length > 0) {
-      const valueTuples = filtered.map((ans) => {
-        const hasOpt = ans.selectedOption !== undefined;
-        const optVal = ans.selectedOption ?? null;
-        const hasFlag = ans.isFlagged !== undefined;
-        const flagVal = ans.isFlagged ?? false;
-        const answeredAt = optVal ? now : null;
-        return Prisma.sql`(
-          ${crypto.randomUUID()},
-          ${attempt.id},
-          ${ans.questionId},
-          ${optVal}::varchar(1),
-          ${flagVal}::boolean,
-          ${answeredAt}::timestamp,
-          ${hasOpt}::boolean,
-          ${hasFlag}::boolean
-        )`;
+    const saved = await prisma.$transaction(async (tx) => {
+      // Khóa nguyên tử trạng thái IN_PROGRESS để tránh autosave ghi đè sau khi submit đã chốt điểm
+      const lock = await tx.attempt.updateMany({
+        where: { id: attempt.id, userId: user.id, status: "IN_PROGRESS" },
+        data: { lastSavedAt: now },
       });
+      if (lock.count === 0) {
+        return false;
+      }
 
-      // Bulk UPSERT trong 1 câu SQL duy nhất (nhanh hơn 50-100x so với vòng lặp upsert qua mạng EU)
-      await prisma.$executeRaw(Prisma.sql`
-        WITH incoming (id, attempt_id, question_id, selected_option, is_flagged, answered_at, has_opt, has_flag) AS (
-          VALUES ${Prisma.join(valueTuples)}
-        )
-        INSERT INTO "attempt_answers" ("id", "attempt_id", "question_id", "selected_option", "is_flagged", "answered_at")
-        SELECT id, attempt_id, question_id, selected_option, is_flagged, answered_at FROM incoming
-        ON CONFLICT ("attempt_id", "question_id") DO UPDATE SET
-          "selected_option" = CASE WHEN EXCLUDED."selected_option" IS NOT NULL OR EXISTS (
-            SELECT 1 FROM incoming i WHERE i.question_id = "attempt_answers"."question_id" AND i.has_opt = true
-          ) THEN EXCLUDED."selected_option" ELSE "attempt_answers"."selected_option" END,
-          "answered_at" = CASE WHEN EXISTS (
-            SELECT 1 FROM incoming i WHERE i.question_id = "attempt_answers"."question_id" AND i.has_opt = true
-          ) THEN EXCLUDED."answered_at" ELSE "attempt_answers"."answered_at" END,
-          "is_flagged" = CASE WHEN EXISTS (
-            SELECT 1 FROM incoming i WHERE i.question_id = "attempt_answers"."question_id" AND i.has_flag = true
-          ) THEN EXCLUDED."is_flagged" ELSE "attempt_answers"."is_flagged" END
-      `);
-    }
+      if (filtered.length > 0) {
+        const valueTuples = filtered.map((ans) => {
+          const hasOpt = ans.selectedOption !== undefined;
+          const optVal = ans.selectedOption ?? null;
+          const hasFlag = ans.isFlagged !== undefined;
+          const flagVal = ans.isFlagged ?? false;
+          const answeredAt = optVal ? now : null;
+          return Prisma.sql`(
+            ${crypto.randomUUID()},
+            ${attempt.id},
+            ${ans.questionId},
+            ${optVal}::varchar(1),
+            ${flagVal}::boolean,
+            ${answeredAt}::timestamp,
+            ${hasOpt}::boolean,
+            ${hasFlag}::boolean
+          )`;
+        });
 
-    await prisma.attempt.update({
-      where: { id: attempt.id },
-      data: { lastSavedAt: now },
-      select: { id: true },
+        // Bulk UPSERT trong 1 câu SQL duy nhất
+        await tx.$executeRaw(Prisma.sql`
+          WITH incoming (id, attempt_id, question_id, selected_option, is_flagged, answered_at, has_opt, has_flag) AS (
+            VALUES ${Prisma.join(valueTuples)}
+          )
+          INSERT INTO "attempt_answers" ("id", "attempt_id", "question_id", "selected_option", "is_flagged", "answered_at")
+          SELECT id, attempt_id, question_id, selected_option, is_flagged, answered_at FROM incoming
+          ON CONFLICT ("attempt_id", "question_id") DO UPDATE SET
+            "selected_option" = CASE WHEN EXCLUDED."selected_option" IS NOT NULL OR EXISTS (
+              SELECT 1 FROM incoming i WHERE i.question_id = "attempt_answers"."question_id" AND i.has_opt = true
+            ) THEN EXCLUDED."selected_option" ELSE "attempt_answers"."selected_option" END,
+            "answered_at" = CASE WHEN EXISTS (
+              SELECT 1 FROM incoming i WHERE i.question_id = "attempt_answers"."question_id" AND i.has_opt = true
+            ) THEN EXCLUDED."answered_at" ELSE "attempt_answers"."answered_at" END,
+            "is_flagged" = CASE WHEN EXISTS (
+              SELECT 1 FROM incoming i WHERE i.question_id = "attempt_answers"."question_id" AND i.has_flag = true
+            ) THEN EXCLUDED."is_flagged" ELSE "attempt_answers"."is_flagged" END
+        `);
+      }
+
+      return true;
     });
+
+    if (!saved) {
+      return NextResponse.json(
+        { error: "Bài làm đã được nộp, không thể chỉnh sửa." },
+        { status: 409 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,

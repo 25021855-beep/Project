@@ -95,7 +95,7 @@ export default function OpenGraphImage() {
           {[
             { num: "5.000", label: "Câu Reading đã duyệt" },
             { num: "15.000", label: "Từ vựng 15 chủ đề" },
-            { num: "5 + 2", label: "Kiểm tra & Trò chơi" },
+            { num: "6 + 4", label: "Kiểm tra & Trò chơi" },
           ].map((stat) => (
             <div
               key={stat.label}

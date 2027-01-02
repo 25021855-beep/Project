@@ -3,6 +3,7 @@ import type { Difficulty, Prisma, QuestionStatus } from "@prisma/client";
 import { AuthError, requireAdminApi } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ACTIVE_PARTS } from "@/lib/toeic";
+import { parsePositiveInt } from "@/lib/utils";
 import { singleQuestionSchema } from "@/lib/validation";
 
 export async function GET(request: NextRequest) {
@@ -14,8 +15,8 @@ export async function GET(request: NextRequest) {
     const status = sp.get("status") as QuestionStatus | null;
     const topic = sp.get("topic")?.trim();
     const search = sp.get("search")?.trim();
-    const page = Math.max(1, Number(sp.get("page") || "1"));
-    const pageSize = Math.min(50, Math.max(1, Number(sp.get("pageSize") || "20")));
+    const page = parsePositiveInt(sp.get("page"), 1, 1, 10_000);
+    const pageSize = parsePositiveInt(sp.get("pageSize"), 20, 1, 50);
     const kind = sp.get("kind") || "all";
 
     const activePartList = [...ACTIVE_PARTS];
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    // Phân trang THẬT ở DB: không giới hạn cứng 200 bản ghi nữa, xem hết toàn bộ 2.020+ câu!
+    // Phân trang THẬT ở DB: không giới hạn cứng 200 bản ghi, xem hết toàn bộ 5.000+ câu!
     const [singleCount, groupCount] = await Promise.all([
       kind === "group" ? Promise.resolve(0) : prisma.question.count({ where: singleWhere }),
       kind === "single" ? Promise.resolve(0) : prisma.questionGroup.count({ where: groupWhere }),

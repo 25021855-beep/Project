@@ -209,82 +209,85 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const imported = await prisma.$transaction(async (tx) => {
-      let createdSingles = 0;
-      let createdGroups = 0;
-      let createdGroupQuestions = 0;
+    const imported = await prisma.$transaction(
+      async (tx) => {
+        let createdSingles = 0;
+        let createdGroups = 0;
+        let createdGroupQuestions = 0;
 
-      for (const s of singles) {
-        await tx.question.create({
-          data: {
-            part: s.part,
-            topic: s.topic,
-            difficulty: s.difficulty,
-            status: s.status,
-            prompt: s.prompt,
-            optionA: s.optionA,
-            optionB: s.optionB,
-            optionC: s.optionC,
-            optionD: s.part === 2 ? null : s.optionD || null,
-            correctOption: s.correctOption,
-            explanation: s.explanation,
-            audioPath: s.audioPath || null,
-            imagePath: s.imagePath || null,
-            audioScript: s.audioScript || null,
-            createdById: admin.id,
-          },
-        });
-        createdSingles++;
-      }
+        if (singles.length > 0) {
+          const singleRes = await tx.question.createMany({
+            data: singles.map((s) => ({
+              part: s.part,
+              topic: s.topic,
+              difficulty: s.difficulty,
+              status: s.status,
+              prompt: s.prompt,
+              optionA: s.optionA,
+              optionB: s.optionB,
+              optionC: s.optionC,
+              optionD: s.part === 2 ? null : s.optionD || null,
+              correctOption: s.correctOption,
+              explanation: s.explanation,
+              audioPath: s.audioPath || null,
+              imagePath: s.imagePath || null,
+              audioScript: s.audioScript || null,
+              createdById: admin.id,
+            })),
+          });
+          createdSingles = singleRes.count;
+        }
 
-      for (const [, list] of groupedMap.entries()) {
-        const head = list[0];
-        const passage = list.find((r) => r.passage)?.passage || null;
-        const passage2 = list.find((r) => r.passage2)?.passage2 || null;
-        const passage3 = list.find((r) => r.passage3)?.passage3 || null;
-        const audioPath = list.find((r) => r.audioPath)?.audioPath || null;
-        const imagePath = list.find((r) => r.imagePath)?.imagePath || null;
-        const audioScript = list.find((r) => r.audioScript)?.audioScript || null;
+        for (const [, list] of groupedMap.entries()) {
+          const head = list[0];
+          const passage = list.find((r) => r.passage)?.passage || null;
+          const passage2 = list.find((r) => r.passage2)?.passage2 || null;
+          const passage3 = list.find((r) => r.passage3)?.passage3 || null;
+          const audioPath = list.find((r) => r.audioPath)?.audioPath || null;
+          const imagePath = list.find((r) => r.imagePath)?.imagePath || null;
+          const audioScript = list.find((r) => r.audioScript)?.audioScript || null;
 
-        await tx.questionGroup.create({
-          data: {
-            part: head.part,
-            title: head.groupTitle || `Nhóm ${head.groupKey}`,
-            topic: head.topic,
-            difficulty: head.difficulty,
-            status: head.status,
-            audioPath,
-            imagePath,
-            passage,
-            passage2,
-            passage3,
-            audioScript,
-            createdById: admin.id,
-            questions: {
-              create: list.map((q, idx) => ({
-                orderInGroup: idx + 1,
-                part: q.part,
-                topic: q.topic,
-                difficulty: q.difficulty,
-                status: q.status,
-                prompt: q.prompt,
-                optionA: q.optionA,
-                optionB: q.optionB,
-                optionC: q.optionC,
-                optionD: q.optionD || null,
-                correctOption: q.correctOption,
-                explanation: q.explanation,
-                createdById: admin.id,
-              })),
+          await tx.questionGroup.create({
+            data: {
+              part: head.part,
+              title: head.groupTitle || `Nhóm ${head.groupKey}`,
+              topic: head.topic,
+              difficulty: head.difficulty,
+              status: head.status,
+              audioPath,
+              imagePath,
+              passage,
+              passage2,
+              passage3,
+              audioScript,
+              createdById: admin.id,
+              questions: {
+                create: list.map((q, idx) => ({
+                  orderInGroup: idx + 1,
+                  part: q.part,
+                  topic: q.topic,
+                  difficulty: q.difficulty,
+                  status: q.status,
+                  prompt: q.prompt,
+                  optionA: q.optionA,
+                  optionB: q.optionB,
+                  optionC: q.optionC,
+                  optionD: q.optionD || null,
+                  correctOption: q.correctOption,
+                  explanation: q.explanation,
+                  createdById: admin.id,
+                })),
+              },
             },
-          },
-        });
-        createdGroups++;
-        createdGroupQuestions += list.length;
-      }
+          });
+          createdGroups++;
+          createdGroupQuestions += list.length;
+        }
 
-      return { createdSingles, createdGroups, createdGroupQuestions };
-    });
+        return { createdSingles, createdGroups, createdGroupQuestions };
+      },
+      { maxWait: 10_000, timeout: 30_000 }
+    );
 
     return NextResponse.json({
       ok: true,
