@@ -177,12 +177,9 @@ export function CommandPalette({
                 navigate(filtered[safeIdx].href);
               }
             }}
-            placeholder="Tìm nhanh trang, tính năng... (↑ ↓ chọn, Enter mở)"
-            className="border-0 shadow-none focus-visible:ring-0 px-0 h-8"
+            placeholder="Tìm nhanh trang, tính năng..."
+            className="border-0 shadow-none focus-visible:ring-0 px-0 h-8 mr-6"
           />
-          <kbd className="hidden sm:inline-flex items-center rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground mr-6">
-            ESC
-          </kbd>
         </div>
 
         <div className="max-h-80 overflow-y-auto p-2 space-y-1 custom-scrollbar">

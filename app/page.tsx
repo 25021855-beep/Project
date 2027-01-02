@@ -120,8 +120,8 @@ export default async function HomePage() {
     },
     {
       icon: FileText,
-      title: "Giao diện đọc 2 cột & phím tắt tốc độ",
-      desc: "Part 6 & 7 chia 2 cột cuộn riêng biệt trên máy tính và xếp dọc mượt trên điện thoại. Hỗ trợ phím tắt A/B/C/D, 1–4, F (đánh dấu), ←/→.",
+      title: "Giao diện đọc 2 cột trực quan",
+      desc: "Part 6 & 7 chia 2 cột cuộn riêng biệt trên máy tính và xếp dọc mượt trên điện thoại, thao tác chọn đáp án và đánh dấu xem lại nhanh chóng.",
     },
     {
       icon: Clock,
@@ -149,7 +149,7 @@ export default async function HomePage() {
     {
       icon: BookText,
       title: "Flashcard & phát âm",
-      desc: "Lật thẻ mượt, hiện dạng từ (verb forms), phát âm Web Speech, xáo trộn thẻ và phím tắt Space / ← / → / 1 / 2.",
+      desc: "Lật thẻ 3D mượt, hiện dạng từ (verb forms), phát âm Web Speech, xáo trộn thẻ và đánh giá mức độ ghi nhớ SM-2.",
       badge: "Đồng bộ tiến độ",
     },
     {

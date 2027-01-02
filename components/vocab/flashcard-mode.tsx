@@ -245,7 +245,7 @@ export function FlashcardMode({
               </div>
             )}
             <div className="pt-2 text-xs text-muted-foreground">
-              Nhấn vào thẻ hoặc phím <kbd className="rounded border bg-muted px-1.5 py-0.5">Space</kbd> để lật 3D
+              Chạm vào thẻ để lật xem nghĩa
             </div>
           </div>
 
@@ -270,9 +270,7 @@ export function FlashcardMode({
               </div>
             )}
             <div className="text-xs text-muted-foreground">
-              Nhấn <kbd className="rounded border bg-white px-1.5 py-0.5">1</kbd> Chưa thuộc ·{" "}
-              <kbd className="rounded border bg-white px-1.5 py-0.5">2</kbd> Nhớ tạm ·{" "}
-              <kbd className="rounded border bg-white px-1.5 py-0.5">3</kbd> Đã thuộc
+              Chọn mức độ ghi nhớ của bạn bên dưới
             </div>
           </div>
         </button>
@@ -299,10 +297,10 @@ export function FlashcardMode({
             className={cn(
               current.isStarred && "border-amber-400 bg-amber-50 text-amber-700 hover:bg-amber-100"
             )}
-            title="Đánh dấu sao (phím S)"
+            title="Đánh dấu sao"
           >
             <Star className={cn("size-4", current.isStarred && "fill-amber-500 text-amber-500")} />
-            {current.isStarred ? "Đã gắn sao" : "Gắn sao (S)"}
+            {current.isStarred ? "Đã gắn sao" : "Gắn sao"}
           </Button>
         </div>
 
@@ -314,7 +312,7 @@ export function FlashcardMode({
             onClick={() => markStatus(false, 1)}
           >
             <XCircle className="size-4" />
-            Chưa thuộc (1)
+            Chưa thuộc
           </Button>
           <Button
             variant="outline"
@@ -323,7 +321,7 @@ export function FlashcardMode({
             onClick={() => markStatus(false, 3)}
           >
             <Clock className="size-4" />
-            Nhớ tạm (2)
+            Nhớ tạm
           </Button>
           <Button
             size="sm"
@@ -331,7 +329,7 @@ export function FlashcardMode({
             onClick={() => markStatus(true, 4)}
           >
             <CheckCircle2 className="size-4" />
-            Đã thuộc (3)
+            Đã thuộc
           </Button>
         </div>
       </div>

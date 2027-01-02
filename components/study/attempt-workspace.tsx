@@ -775,9 +775,6 @@ export function AttemptWorkspace({
                   <ChevronLeft className="size-4" />
                   {currentUnit && currentUnit.firstNumber === currentUnit.lastNumber ? "Câu trước" : "Trang trước"}
                 </Button>
-                <span className="hidden md:inline text-xs text-muted-foreground">
-                  Phím tắt: A/B/C/D chọn · F đánh dấu · ←/→ chuyển trang
-                </span>
                 <Button
                   variant={
                     currentUnitIndex >= units.length - 1 ? "default" : "outline"

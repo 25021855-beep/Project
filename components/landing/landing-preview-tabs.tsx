@@ -9,7 +9,6 @@ import {
   FileText,
   Flag,
   Gamepad2,
-  Keyboard,
   RotateCcw,
   Volume2,
 } from "lucide-react";
@@ -177,8 +176,8 @@ export function LandingPreviewTabs() {
 
                 <div className="rounded-xl border bg-muted/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1.5">
-                    <Keyboard className="size-3.5 text-primary" />
-                    Hỗ trợ phím tắt: A/B/C/D · ←/→ · F
+                    <CheckCircle2 className="size-3.5 text-primary" />
+                    Hỗ trợ đánh dấu xem lại &amp; chọn đáp án nhanh
                   </span>
                   <span className="text-emerald-700 font-medium inline-flex items-center gap-1">
                     <CheckCircle2 className="size-3.5" />
@@ -243,9 +242,9 @@ export function LandingPreviewTabs() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground">
-                  <span className="rounded-md border bg-muted/40 px-2 py-1">Space: Lật thẻ</span>
-                  <span className="rounded-md border bg-muted/40 px-2 py-1">← / →: Chuyển từ</span>
-                  <span className="rounded-md border bg-muted/40 px-2 py-1">1 / 2 / 3: Đánh giá SM-2</span>
+                  <span className="rounded-md border bg-muted/40 px-2.5 py-1">Lật thẻ 3D mượt</span>
+                  <span className="rounded-md border bg-muted/40 px-2.5 py-1">Phát âm chuẩn Anh–Mỹ</span>
+                  <span className="rounded-md border bg-muted/40 px-2.5 py-1">Ôn tập ngắt quãng SM-2</span>
                 </div>
               </div>
 

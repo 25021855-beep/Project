@@ -505,7 +505,7 @@ export function FillLettersGameMode({
               </Button>
             </div>
             <p className="text-center text-[11px] text-muted-foreground">
-              Chạm chữ cái ở trên hoặc gõ trực tiếp trên bàn phím (Backspace để xóa)
+              Chạm các chữ cái bên trên hoặc gõ trực tiếp để hoàn thành từ
             </p>
           </div>
 

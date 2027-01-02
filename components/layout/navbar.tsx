@@ -117,14 +117,12 @@ export function Navbar({ user }: NavbarProps) {
               <button
                 type="button"
                 onClick={() => setCmdOpen(true)}
-                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-input bg-background/70 px-2.5 xl:px-3 text-xs text-muted-foreground shadow-xs transition-all duration-200 hover:bg-card hover:text-foreground hover:border-primary/30 cursor-pointer"
-                title="Tìm nhanh (Ctrl+K)"
+                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-input bg-background/70 px-3 text-sm font-medium text-muted-foreground shadow-xs transition-all duration-200 hover:bg-card hover:text-foreground hover:border-primary/30 cursor-pointer"
+                title="Tìm nhanh"
+                aria-label="Tìm nhanh"
               >
-                <Search className="size-3.5 shrink-0" />
-                <span className="hidden 2xl:inline">Tìm nhanh</span>
-                <kbd className="whitespace-nowrap rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium">
-                  Ctrl K
-                </kbd>
+                <Search className="size-4 shrink-0" />
+                <span className="hidden xl:inline">Tìm nhanh</span>
               </button>
 
               <Link
